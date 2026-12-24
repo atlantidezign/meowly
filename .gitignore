@@ -424,3 +424,23 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+
+# Meowly
+tools/sign.local.txt
+
+# Cartelle di lavoro / bozze
+_wip/
+assets/skin/*/_wip/
+stage_cat/
+out_flash/
+
+# Certificato di firma
+*.cer
+
+# Skin esportate
+*.meowskin
+
+# IDE
+.vscode/
+.idea/

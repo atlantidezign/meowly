@@ -1,0 +1,235 @@
+{
+  "test": true,
+  "scale": 0.24,
+  "head": {
+    "file": "head.png"
+  },
+  "body": {
+    "file": "body.png",
+    "capLeft": 628,
+    "capRight": 453,
+    "tileFrom": 630,
+    "tileTo": 1040,
+    "offsetX": 179,
+    "offsetY": 75,
+    "content": {
+      "left": 330,
+      "right": 430,
+      "top": 230,
+      "bottom": 232
+    },
+    "drawn": "right"
+  },
+  "item": {
+    "fontFamily": "Segoe UI",
+    "textColor": "#4a3a2e",
+    "accent": "#8a6a4f"
+  },
+  "files": {
+    "iconPercent": 100,
+    "padding": 3,
+    "paddingLeft": 0
+  },
+  "folders": {
+    "rows": 2,
+    "iconPercent": 80,
+    "fontSize": 13,
+    "bold": true,
+    "maxNameWidth": 150,
+    "iconNameGap": 6,
+    "columnGap": 14,
+    "rowGap": 4,
+    "paddingLeft": 30
+  },
+  "separators": {
+    "horizontal": {
+      "enabled": true,
+      "color": "#5f2a55",
+      "alpha": 0.35,
+      "thickness": 1,
+      "inset": 0
+    },
+    "vertical": {
+      "enabled": true,
+      "color": "#5f2a55",
+      "alpha": 0.35,
+      "thickness": 1,
+      "inset": 0
+    }
+  },
+  "scroll": {
+    "left": {
+      "file": "button_left.png",
+      "x": 7,
+      "y": -49,
+      "drawn": "right"
+    },
+    "right": {
+      "file": "button_right.png",
+      "x": 124,
+      "y": -49,
+      "drawn": "right"
+    }
+  },
+  "add": {
+    "file": "button_add.png",
+    "x": 124,
+    "y": 507,
+    "drawn": "right"
+  },
+  "left": {
+    "head": {
+      "file": "head.png"
+    },
+    "body": {
+      "file": "body.png",
+      "drawn": "right"
+    },
+    "scroll": {
+      "left": {
+        "file": "button_left.png",
+        "drawn": "right"
+      },
+      "right": {
+        "file": "button_right.png",
+        "drawn": "right"
+      }
+    },
+    "add": {
+      "file": "button_add.png",
+      "drawn": "right"
+    },
+    "search": {
+      "field": {
+        "file": "search_field.png",
+        "x": 160,
+        "y": -57,
+        "drawn": "left"
+      },
+      "clear": {
+        "file": "search_clear.png",
+        "x": 586,
+        "y": -35,
+        "drawn": "left"
+      }
+    }
+  },
+  "down": {
+    "head": {
+      "file": "head.png"
+    },
+    "body": {
+      "file": "body.png",
+      "drawn": "right"
+    },
+    "scroll": {
+      "left": {
+        "file": "button_left.png",
+        "drawn": "right"
+      },
+      "right": {
+        "file": "button_right.png",
+        "drawn": "right"
+      }
+    },
+    "add": {
+      "file": "button_add.png",
+      "drawn": "right",
+      "x": -279,
+      "y": 620
+    },
+    "search": {
+      "field": {
+        "file": "search_field.png",
+        "x": 160,
+        "y": -580,
+        "drawn": "right"
+      },
+      "clear": {
+        "file": "search_clear.png",
+        "x": 182,
+        "y": -556,
+        "drawn": "right"
+      }
+    },
+    "along": 331,
+    "across": -66
+  },
+  "up": {
+    "head": {
+      "file": "head.png"
+    },
+    "body": {
+      "file": "body.png",
+      "drawn": "right"
+    },
+    "scroll": {
+      "left": {
+        "file": "button_left.png",
+        "drawn": "right"
+      },
+      "right": {
+        "file": "button_right.png",
+        "drawn": "right"
+      }
+    },
+    "add": {
+      "file": "button_add.png",
+      "drawn": "right"
+    },
+    "search": {
+      "field": {
+        "file": "search_field.png",
+        "x": 160,
+        "y": -580,
+        "drawn": "right"
+      },
+      "clear": {
+        "file": "search_clear.png",
+        "x": 182,
+        "y": -154,
+        "drawn": "right"
+      }
+    },
+    "along": 303,
+    "across": -68
+  },
+  "search": {
+    "field": {
+      "file": "search_field.png",
+      "x": 272,
+      "y": -70,
+      "drawn": "right"
+    },
+    "clear": {
+      "file": "search_clear.png",
+      "x": 696,
+      "y": -45,
+      "drawn": "right"
+    },
+    "fontSize": 13,
+    "paddingLeft": 40,
+    "paddingRight": 150
+  },
+  "name": "Mamu",
+  "categories": [
+    "People"
+  ],
+  "pages": {
+    "enabled": true,
+    "on": {
+      "file": "pagination_on.png",
+      "drawn": "right"
+    },
+    "off": {
+      "file": "pagination_off.png",
+      "drawn": "right"
+    },
+    "x": 300,
+    "y": -40,
+    "spacing": 20,
+    "scale": 1,
+    "size": 40,
+    "maxDots": 9
+  }
+}

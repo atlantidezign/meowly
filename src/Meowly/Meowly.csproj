@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Meowly</RootNamespace>
+    <AssemblyName>Meowly</AssemblyName>
+    <Product>Meowly</Product>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\meowly.ico</ApplicationIcon>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\*.png" />
+    <!-- le skin vivono in assets/skin/<nome>/ (fuori dal progetto, un solo posto da modificare); le sottocartelle (_wip...) non vengono incluse -->
+    <Resource Include="..\..\assets\skin\*\*.png" Link="Assets\Skins\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Resource Include="..\..\assets\skin\*\*.json" Link="Assets\Skins\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Resource Include="Assets\meowly.ico" />
+    <!-- manuale utente incorporato nell'exe (finestra «?» → Leggi il manuale): Manual.<lingua>.md.
+         Per aggiungere una lingua: docs/<lingua>/USER_GUIDE.md + una riga qui + il codice in Loc.Languages (nessun codice C# da toccare altrove). -->
+    <EmbeddedResource Include="..\..\docs\GUIDA_UTENTE.md" LogicalName="Manual.it.md" />
+    <EmbeddedResource Include="..\..\docs\en\USER_GUIDE.md" LogicalName="Manual.en.md" Condition="Exists('..\..\docs\en\USER_GUIDE.md')" />
+  </ItemGroup>
+
+</Project>

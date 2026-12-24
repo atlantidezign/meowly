@@ -1,0 +1,255 @@
+{
+  "name": "Meow",
+  "scale": 0.24,
+  "head": {
+    "file": "head.png"
+  },
+  "body": {
+    "file": "body.png",
+    "capLeft": 700,
+    "capRight": 600,
+    "tileFrom": 700,
+    "tileTo": 4786,
+    "offsetX": 215,
+    "offsetY": 140,
+    "content": {
+      "left": 310,
+      "right": 400,
+      "top": 105,
+      "bottom": 110
+    },
+    "drawn": "right"
+  },
+  "item": {
+    "fontFamily": "Segoe UI",
+    "textColor": "#4a3a2e",
+    "accent": "#8a6a4f"
+  },
+  "files": {
+    "iconPercent": 100,
+    "padding": 3,
+    "paddingLeft": 0
+  },
+  "folders": {
+    "rows": 2,
+    "iconPercent": 80,
+    "fontSize": 13,
+    "bold": true,
+    "maxNameWidth": 150,
+    "iconNameGap": 6,
+    "columnGap": 14,
+    "rowGap": 4,
+    "paddingLeft": 90
+  },
+  "separators": {
+    "horizontal": {
+      "enabled": true,
+      "color": "#5f2a55",
+      "alpha": 0.35,
+      "thickness": 1,
+      "inset": 0
+    },
+    "vertical": {
+      "enabled": true,
+      "color": "#5f2a55",
+      "alpha": 0.35,
+      "thickness": 1,
+      "inset": 0
+    }
+  },
+  "scroll": {
+    "left": {
+      "file": "button_left.png",
+      "x": -103,
+      "y": -73,
+      "drawn": "right"
+    },
+    "right": {
+      "file": "button_right.png",
+      "x": 34,
+      "y": -73,
+      "drawn": "right"
+    }
+  },
+  "add": {
+    "file": "button_add.png",
+    "x": -116,
+    "y": 347,
+    "drawn": "right"
+  },
+  "search": {
+    "field": {
+      "file": "search_field.png",
+      "x": 201,
+      "y": -74,
+      "drawn": "right"
+    },
+    "clear": {
+      "file": "search_clear.png",
+      "x": 626,
+      "y": -55,
+      "drawn": "right"
+    },
+    "fontSize": 13,
+    "paddingLeft": 40,
+    "paddingRight": 150
+  },
+  "left": {
+    "head": {
+      "file": "left_head.png"
+    },
+    "body": {
+      "file": "left_body.png",
+      "drawn": "left"
+    },
+    "scroll": {
+      "left": {
+        "file": "left_button_left.png",
+        "drawn": "left"
+      },
+      "right": {
+        "file": "left_button_right.png",
+        "drawn": "left"
+      }
+    },
+    "add": {
+      "file": "left_button_add.png",
+      "drawn": "left"
+    },
+    "search": {
+      "field": {
+        "file": "left_search_field.png",
+        "x": 160,
+        "y": -57,
+        "drawn": "left"
+      },
+      "clear": {
+        "file": "left_search_clear.png",
+        "x": 586,
+        "y": -35,
+        "drawn": "left"
+      }
+    },
+    "pages": {
+      "on": {
+        "file": "left_pagination_on.png",
+        "drawn": "left"
+      },
+      "off": {
+        "file": "left_pagination_off.png",
+        "drawn": "left"
+      }
+    }
+  },
+  "down": {
+    "head": {
+      "file": "down_head.png"
+    },
+    "body": {
+      "file": "down_body.png",
+      "drawn": "down"
+    },
+    "scroll": {
+      "left": {
+        "file": "down_button_left.png",
+        "drawn": "down"
+      },
+      "right": {
+        "file": "down_button_right.png",
+        "drawn": "down"
+      }
+    },
+    "add": {
+      "file": "down_button_add.png",
+      "drawn": "down"
+    },
+    "search": {
+      "field": {
+        "file": "down_search_field.png",
+        "x": 160,
+        "y": -580,
+        "drawn": "right"
+      },
+      "clear": {
+        "file": "down_search_clear.png",
+        "x": 182,
+        "y": -556,
+        "drawn": "right"
+      }
+    },
+    "pages": {
+      "on": {
+        "file": "down_pagination_on.png",
+        "drawn": "down"
+      },
+      "off": {
+        "file": "down_pagination_off.png",
+        "drawn": "down"
+      }
+    }
+  },
+  "up": {
+    "head": {
+      "file": "up_head.png"
+    },
+    "body": {
+      "file": "up_body.png",
+      "drawn": "up"
+    },
+    "scroll": {
+      "left": {
+        "file": "up_button_left.png",
+        "drawn": "up"
+      },
+      "right": {
+        "file": "up_button_right.png",
+        "drawn": "up"
+      }
+    },
+    "add": {
+      "file": "up_button_add.png",
+      "drawn": "up"
+    },
+    "search": {
+      "field": {
+        "file": "up_search_field.png",
+        "x": 160,
+        "y": -580,
+        "drawn": "right"
+      },
+      "clear": {
+        "file": "up_search_clear.png",
+        "x": 182,
+        "y": -154,
+        "drawn": "right"
+      }
+    },
+    "pages": {
+      "on": {
+        "file": "up_pagination_on.png",
+        "drawn": "up"
+      },
+      "off": {
+        "file": "up_pagination_off.png",
+        "drawn": "up"
+      }
+    }
+  },
+  "pages": {
+    "enabled": true,
+    "on": {
+      "file": "pagination_on.png",
+      "drawn": "right"
+    },
+    "off": {
+      "file": "pagination_off.png",
+      "drawn": "right"
+    },
+    "x": 300,
+    "y": -40,
+    "spacing": 20,
+    "scale": 1,
+    "size": 40,
+    "maxDots": 9
+  }
+}

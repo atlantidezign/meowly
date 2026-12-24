@@ -1,0 +1,230 @@
+{
+  "scale": 0.225,
+  "head": {
+    "file": "head.png"
+  },
+  "body": {
+    "file": "body.png",
+    "capLeft": 411,
+    "capRight": 465,
+    "tileFrom": 411,
+    "tileTo": 1030,
+    "offsetX": 471,
+    "offsetY": 404,
+    "content": {
+      "left": 380,
+      "right": 280,
+      "top": 230,
+      "bottom": 232
+    },
+    "drawn": "right"
+  },
+  "item": {
+    "fontFamily": "Segoe UI",
+    "textColor": "#4a3a2e",
+    "accent": "#8a6a4f"
+  },
+  "files": {
+    "iconPercent": 100,
+    "padding": 3,
+    "paddingLeft": 0
+  },
+  "folders": {
+    "rows": 2,
+    "iconPercent": 80,
+    "fontSize": 13,
+    "bold": true,
+    "maxNameWidth": 150,
+    "iconNameGap": 6,
+    "columnGap": 14,
+    "rowGap": 4,
+    "paddingLeft": 30
+  },
+  "separators": {
+    "horizontal": {
+      "enabled": true,
+      "color": "#5f2a55",
+      "alpha": 0.35,
+      "thickness": 1,
+      "inset": 0
+    },
+    "vertical": {
+      "enabled": true,
+      "color": "#5f2a55",
+      "alpha": 0.35,
+      "thickness": 1,
+      "inset": 0
+    }
+  },
+  "scroll": {
+    "left": {
+      "file": "button_left.png",
+      "x": -132,
+      "y": -57,
+      "drawn": "right"
+    },
+    "right": {
+      "file": "button_right.png",
+      "x": 8,
+      "y": -57,
+      "drawn": "right"
+    }
+  },
+  "add": {
+    "file": "button_add.png",
+    "x": -67,
+    "y": 330,
+    "drawn": "right"
+  },
+  "left": {
+    "head": {
+      "file": "head.png"
+    },
+    "body": {
+      "file": "body.png",
+      "drawn": "right"
+    },
+    "scroll": {
+      "left": {
+        "file": "button_left.png",
+        "drawn": "right"
+      },
+      "right": {
+        "file": "button_right.png",
+        "drawn": "right"
+      }
+    },
+    "add": {
+      "file": "button_add.png",
+      "drawn": "right"
+    },
+    "search": {
+      "field": {
+        "file": "search_field.png",
+        "x": 160,
+        "y": -57,
+        "drawn": "left"
+      },
+      "clear": {
+        "file": "search_clear.png",
+        "x": 586,
+        "y": -35,
+        "drawn": "left"
+      }
+    }
+  },
+  "down": {
+    "head": {
+      "file": "head.png"
+    },
+    "body": {
+      "file": "body.png",
+      "drawn": "right"
+    },
+    "scroll": {
+      "left": {
+        "file": "button_left.png",
+        "drawn": "right"
+      },
+      "right": {
+        "file": "button_right.png",
+        "drawn": "right"
+      }
+    },
+    "add": {
+      "file": "button_add.png",
+      "drawn": "right"
+    },
+    "search": {
+      "field": {
+        "file": "search_field.png",
+        "x": 160,
+        "y": -580,
+        "drawn": "right"
+      },
+      "clear": {
+        "file": "search_clear.png",
+        "x": 182,
+        "y": -556,
+        "drawn": "right"
+      }
+    },
+    "along": 658,
+    "across": 187
+  },
+  "up": {
+    "head": {
+      "file": "head.png"
+    },
+    "body": {
+      "file": "body.png",
+      "drawn": "right"
+    },
+    "scroll": {
+      "left": {
+        "file": "button_left.png",
+        "drawn": "right"
+      },
+      "right": {
+        "file": "button_right.png",
+        "drawn": "right"
+      }
+    },
+    "add": {
+      "file": "button_add.png",
+      "drawn": "right"
+    },
+    "search": {
+      "field": {
+        "file": "search_field.png",
+        "x": 160,
+        "y": -580,
+        "drawn": "right"
+      },
+      "clear": {
+        "file": "search_clear.png",
+        "x": 182,
+        "y": -154,
+        "drawn": "right"
+      }
+    }
+  },
+  "search": {
+    "field": {
+      "file": "search_field.png",
+      "x": 201,
+      "y": -74,
+      "drawn": "right"
+    },
+    "clear": {
+      "file": "search_clear.png",
+      "x": 626,
+      "y": -55,
+      "drawn": "right"
+    },
+    "fontSize": 13,
+    "paddingLeft": 40,
+    "paddingRight": 150
+  },
+  "name": "Fox",
+  "categories": [
+    "Animals"
+  ],
+  "pages": {
+    "enabled": true,
+    "on": {
+      "file": "pagination_on.png",
+      "drawn": "right"
+    },
+    "off": {
+      "file": "pagination_off.png",
+      "drawn": "right"
+    },
+    "x": 300,
+    "y": -40,
+    "spacing": 20,
+    "scale": 1,
+    "size": 40,
+    "maxDots": 9
+  }
+}
