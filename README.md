@@ -1,4 +1,4 @@
-# Meowly 🐱  (version 1.0.0)
+# <img src="src/Meowly/Assets/icon.png" alt="Meowly logo" width="140" align="middle"> Meowly (version 1.0.0)
 
 A fluffy launcher for Windows 10/11 (WPF, .NET 8): one or more draggable heads on your desktop; from each one a bar with your files or your folders slides out, to the right (or to the left, near the screen edge). Every launcher has a type (Files or Folders) and a graphic skin. Light/dark/system theme, English and Italian.
 
