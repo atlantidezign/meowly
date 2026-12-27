@@ -2,6 +2,19 @@
 
 Cose decise o emerse da riprendere (aggiornato per la 1.0.0).
 
+## PRIORITÀ (27/12)
+- [ ] **Sistemare i tagli (body cut) di TUTTE le skin.** Le nuove skin hanno la geometria dei tagli copiata da `ale`: va ritoccata una per una nell'editor (scheda Corpo, anteprima tagli), nei quattro versi.
+
+## Da fare / da provare su Windows (riepilogo 27/12)
+- [ ] `folders.textScale` / `folders.spaceScale` (scheda Cartelle) e rimozione di `folders.itemHeight`.
+- [ ] `head.scale` / `body.scale` in tutti i versi.
+- [ ] Selezione multipla delle teste sul desktop (Ctrl+clic).
+- [ ] Allineamento testa-corpo (AnchorWindow) e distanza minima tra le teste.
+- [ ] Elementi mancanti (icona grigia), USB/rete assenti.
+- [ ] Backup/ripristino, tema scuro, più monitor con DPI diversi.
+- [ ] Documentazione: disclaimer no-profit nel README e docs pubblici in inglese: controllare che siano allineati.
+
+
 ## Elementi mancanti (24/12): da provare su Windows
 - [ ] Rinominare/cancellare un file: icona grigia con segno, clic apre Modifica, tooltip, menu con Avvia disattivato; correggere il percorso → torna normale; rimettere il file e riaprire la barra / chiudere Impostazioni → torna normale.
 - [ ] Unità USB scollegata e share di rete irraggiungibile: la barra si apre senza bloccarsi e l'aspetto si aggiorna dopo il controllo.
@@ -21,19 +34,16 @@ Cose decise o emerse da riprendere (aggiornato per la 1.0.0).
 - [ ] Editor → Testa → cursore «Scala della testa»: anteprima sincronizzata, valori fuori limite, vuoto = 1, tutti e quattro i versi (la testa a sinistra/giù/su si ridimensiona dal suo angolo alto-sinistro: controllare il corpo), effetto sull'icona sul desktop e sulla barra aperta.
 
 ## Launcher «Pet» (23/12, [PET.md](PET.md)): implementato, da provare su Windows
-- [ ] **Da provare**: Ctrl+Maiusc+E sblocca (avviso), «Nuovo…» offre Pet, apre/chiude nei quattro versi (e in verticale), corpo intero 1:1 senza pulsanti/ricerca, nessun drop, posizione/monitor/X/Y, Trova, riavvio (tipo salvato), backup/ripristino, nota al posto della colonna elementi, skin con blocco `pet` e `left_pet.png`.
 - [ ] Verificare che l'editor skin conservi il blocco `pet` al salvataggio e, più avanti, aggiungere la scheda Pet.
 - [ ] Il Pet è nascosto: non è descritto nella guida utente (decisione implicita); se diventa pubblico, descriverlo in it/en.
 - [ ] Terzo tipo di launcher «Pet»: non è un launcher vero (niente icone/pulsanti/ricerca/scorrimento), mostra un'immagine 1:1 che si apre e si chiude. Per ora solo questo.
 - [x] Decisione 23/12: tipo **da sbloccare con Ctrl+Maiusc+E** (come l'editor), poi compare nella combo del tipo. **Tutte le direzioni** (4 immagini `pet*.png`, per ora assenti: si usa il corpo così com'è con le distanze della skin).
 - [ ] Valutare immagini dedicate per la skin (`pet.png`, `left_pet.png`; verticali solo se un giorno servono), con ripiego sul corpo minimo.
 - [x] Decisione 24/12: **niente tamagotchi** né elementi collezionabili/acquistabili; il Pet serve a provare a mano le estensioni del corpo (maniglia, `launchers[].petLength`).
-- [ ] **Da provare** (24/12): maniglia del Pet (hover, trascinamento nei quattro versi, limiti minimo/massimo, lunghezza ricordata al riavvio).
 - [ ] Facoltativo: scheda «Pet» nell'editor delle skin.
 
 ## Esito delle prove su Windows (22/12, notte)
 - [x] **Provati da Alessandro, ok:** scheda «?» e manuale in-app; scheda Applicazione (tema sotto lingua); notifiche dell'editor e pulsante «Problemi (n)»; colonne della scheda Launcher (resta da rivalutare il restringimento, vedi sotto); lampeggio dell'intera barra; Ctrl+Maiusc+E.
-- [ ] **Ancora da provare:** firma dell'exe (`publish.cmd sign`, `tools\make_dev_cert.ps1`, `tools\sign.local.txt`); campo **Nome** dell'editor (limiti, unicità, nome non valido); **Copia ▾** tra versi; **import di skin** (cartella, zip, file in radice o in cartella, nome di skin incorporata → `nome-2`, nome mostrato duplicato → «Nome 2»).
 
 ## Fatto nel v3.0 (da verificare su Windows)
 - [x] Tipo di launcher: **File** (solo exe/collegamenti, solo icone, il sistema li apre) oppure **Cartelle** (solo cartelle). Un launcher accetta solo il proprio tipo; il resto viene rifiutato.
@@ -53,7 +63,7 @@ Cose decise o emerse da riprendere (aggiornato per la 1.0.0).
 ## Decisioni in sospeso (dall'utente, 21/12)
 - [ ] **Firma dell'exe con certificato vero**: da fare dopo. Opzione gratuita: SignPath Foundation (richiede repository pubblico open source); in alternativa certificato a pagamento o Trusted Signing di Azure. Quando c'è: adattare la riga `signtool sign` di `publish.cmd` (commenti in testa al file: .pfx, Trusted Signing, token) e usare una marca temporale (`MEOWLY_SIGN_TIMESTAMP`).
 - [x] Firma con certificato di **sviluppo** autofirmato: `publish.cmd sign` + `tools\make_dev_cert.ps1` (22/12; `tools\sign.local.txt` è in `.gitignore`). **Non ancora provata** da Alessandro. Da provare su Windows: creazione del certificato, `-Trust`, firma, `signtool verify`, proprietà dell'exe → Firme digitali, messaggi d'errore (signtool o impronta mancanti).
-- [x] **Ricerca rapida** (3.2): fatta, campo sopra la barra dopo le frecce, senza lente, solo X. Da provare su Windows: focus/tastiera dalla barra non attivabile, ordine delle finestre dopo l'attivazione, verticale (testo ruotato), versi left/down/up, IME. Idea: campo disegnato in codice per le skin senza immagini.
+- [x] **Ricerca rapida** (3.2): fatta e provata, campo sopra la barra dopo le frecce, senza lente, solo X. Idea: campo disegnato in codice per le skin senza immagini.
 - [ ] **Avvio con Windows + hotkey** che apre le Impostazioni (centralizzate): da decidere. Con più launcher «avvio» non ha un launcher ovvio da aprire, quindi la scorciatoia apre le Impostazioni di Meowly, non un launcher.
 
 ## Animazioni di testa e corpo (idea, 23/12, più avanti, nessun codice)
@@ -84,8 +94,6 @@ Servono ai launcher normali (idle, aperture/chiusure) e al Pet (reazioni): vanno
 - [ ] Posizioni di frecce e "+" separate per l'apertura a sinistra (oggi specchiate).
 
 ## Da verificare su Windows (3.1, mai provato)
-- [ ] Orientamento verticale: apertura verso il basso e verso l'alto, testo e icone dritti, frecce e "+", separatori orizzontali, drag&drop, scorrimento con rotella, posizione con testa nella metà alta/bassa del monitor, monitor con DPI diversi.
-- [ ] Quattro versi: immagini proprie `left_/down_/up_*` (testa compresa, cambia con la metà del monitor), ricavo da quelle base (specchio / rotazione), blocchi `left`, `down`, `up`, numeri `along/across`.
 - [ ] Separatori nei file (drag, eliminazione, scorrimento), filtri/ordinamento dei contenuti, .lnk lanciati dalla shell.
 - [ ] Editor parametri skin (Ctrl+Maiusc+E): valori non validi, salvataggio, ripristino.
 - [ ] Cambio lingua dopo la correzione del crash (ricostruzione schede differita).
