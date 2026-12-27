@@ -18,6 +18,10 @@ public class SkinDef
     public List<string> Categories { get; set; } = new();
     /// <summary>Chiave opzionale <c>"test": true</c>: skin di prova (anche se sta nella cartella assets/skin e quindi è incorporata nell'exe): nell'elenco compare come «(prova)» e non come «incorporata».</summary>
     public bool Test { get; set; }
+    /// <summary>Chiave opzionale <c>"realistic": true</c>: la skin è «realistica» (personaggi/oggetti reali o da film, non disegni). Solo un'etichetta per filtrare nel Skin browser; falso se manca.</summary>
+    public bool Realistic { get; set; }
+    /// <summary>Chiave opzionale <c>"complete": true</c>: annotazione di chi prepara le skin (completa/pubblicabile). Solo per l'editor e lo Skin browser; falso se manca.</summary>
+    public bool Complete { get; set; }
     /// <summary>Unità indipendenti dai pixel per ogni pixel dell'immagine (0.24 = un PNG da 1000 px diventa 240 unità).</summary>
     public double Scale { get; set; } = 0.24;
     public SkinHead Head { get; set; } = new();
@@ -321,10 +325,10 @@ public sealed class Skin
     public double BandHeight => Math.Max(20, BodyH - InsetTop - InsetBottom);
 }
 
-public static class SkinService
+public static partial class SkinService
 {
     /// <summary>Per aggiungere una skin: nuova cartella in Assets/Skins/&lt;nome&gt; e il suo nome qui (vedi docs/SKINS.md).</summary>
-    public static string[] Available => (_available ??= Discover()).Concat(Runtime.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase)).ToArray();
+    public static string[] Available => BuiltInIds().Concat(Runtime.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase)).ToArray();
     static string[]? _available;
 
     /// <summary>Categoria nascosta finché non si sblocca (Ctrl+Maiusc+P nelle Impostazioni, <c>general.peopleUnlocked</c>).</summary>
@@ -344,7 +348,7 @@ public static class SkinService
 
     static string[] RawCategories(string id)
     {
-        try { return NormCategories(GetCore(Resolve(id), SkinMode.Right).Def.Categories).ToArray(); } catch { return Array.Empty<string>(); }
+        try { return MetaOf(Resolve(id)).Categories.ToArray(); } catch { return Array.Empty<string>(); }   // dal json, senza caricare le immagini della skin
     }
 
     /// <summary>Trova da sole le skin incorporate (cartelle di assets/skin con un skin.json): per aggiungerne una basta creare la cartella e ricompilare.</summary>
@@ -439,7 +443,7 @@ public static class SkinService
             {   // editor aperto: si leggono i file dalla cartella su disco (così si vedono anche le immagini appena aggiunte o tolte)
                 try { var p = Path.Combine(dd, Path.GetFileName(f)); return File.Exists(p) ? Decode(File.ReadAllBytes(p)) : null; } catch { return null; }
             }
-            try { return (BitmapSource)Imaging.FromResource($"Assets/Skins/{id}/{f}"); } catch { return null; }
+            try { return (BitmapSource)Imaging.FromResource($"Assets/Skins/{BinaryId(id)}/{f}"); } catch { return null; }
         }
         // immagine dichiarata -> riquadro logico; se il file dichiarato non esiste si ripiega su quello base (da sinistra a destra)
         BitmapSource? Img(string file, string drawn, string baseFile, bool inMirrorFrame)
@@ -748,7 +752,7 @@ public static class SkinService
     }
 
     /// <summary>True se la skin è una di quelle incorporate nell'app (non si possono rimuovere).</summary>
-    public static bool IsBuiltIn(string id) => (_available ??= Discover()).Contains(id, StringComparer.OrdinalIgnoreCase);
+    public static bool IsBuiltIn(string id) => BuiltInIds().Contains(id, StringComparer.OrdinalIgnoreCase);
 
     static byte[]? ReadImageBytes(string id, string f)
     {
@@ -757,7 +761,7 @@ public static class SkinService
             if (Runtime.TryGetValue(id, out var rt)) return rt.Files.TryGetValue(f, out var b) ? b : null;
             var dd = DiskDir(id);
             if (dd != null) { var path = Path.Combine(dd, Path.GetFileName(f)); if (File.Exists(path)) return File.ReadAllBytes(path); }
-            var info = Application.GetResourceStream(new Uri($"pack://application:,,,/Assets/Skins/{id}/{f}", UriKind.Absolute));
+            var info = Application.GetResourceStream(new Uri($"pack://application:,,,/Assets/Skins/{BinaryId(id)}/{f}", UriKind.Absolute));
             if (info == null) return null;
             using var st = info.Stream; using var ms = new MemoryStream(); st.CopyTo(ms); return ms.ToArray();
         }
@@ -839,7 +843,7 @@ public static class SkinService
     {
         try
         {
-            if ((_available ??= Discover()).Contains(id, StringComparer.OrdinalIgnoreCase)) return false;
+            if (BuiltInIds().Contains(id, StringComparer.OrdinalIgnoreCase)) return false;
             var dir = Path.Combine(UserThemesDir, id);
             var files = ReadSource(dir, out var name);
             var json = ParseTheme(files, name);
@@ -920,7 +924,7 @@ public static class SkinService
             if (st != null)
             {
                 using var rr = new System.Resources.ResourceReader(st);
-                string pre = "assets/skins/" + id.ToLowerInvariant() + "/";
+                string pre = "assets/skins/" + BinaryId(id).ToLowerInvariant() + "/";
                 foreach (System.Collections.DictionaryEntry e in rr)
                 {
                     var k = ((string)e.Key).Replace('\\', '/');
@@ -942,7 +946,7 @@ public static class SkinService
         {
             try { if (JsonNode.Parse(File.ReadAllText(dev), null, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip }) is JsonObject dj) return dj; } catch { /* json rovinato: si ripiega sull'incorporato */ }
         }
-        var info = Application.GetResourceStream(new Uri($"pack://application:,,,/Assets/Skins/{id}/skin.json", UriKind.Absolute))
+        var info = Application.GetResourceStream(new Uri($"pack://application:,,,/Assets/Skins/{BinaryId(id)}/skin.json", UriKind.Absolute))
                    ?? throw new FileNotFoundException("skin.json non trovato per la skin " + id);
         using var st = info.Stream;
         return JsonNode.Parse(st, null, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip }) as JsonObject ?? new JsonObject();
@@ -1106,7 +1110,7 @@ public static class SkinService
     /// <summary>Le categorie della skin (anche quelle in modifica nell'editor).</summary>
     public static string[] CategoriesOf(string id)
     {
-        try { return NormCategories(GetCore(Resolve(id), SkinMode.Right).Def.Categories).ToArray(); } catch { return Array.Empty<string>(); }
+        try { return MetaOf(Resolve(id)).Categories.ToArray(); } catch { return Array.Empty<string>(); }
     }
 
     /// <summary>Tutte le categorie usate da almeno una skin, in ordine alfabetico.</summary>

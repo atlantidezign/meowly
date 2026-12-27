@@ -3,6 +3,8 @@
   "categories": [
     "Base"
   ],
+  "realistic": false,
+  "complete": false,
   "scale": 0.24,
   "head": {
     "file": "head.png"

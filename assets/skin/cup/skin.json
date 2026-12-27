@@ -211,6 +211,8 @@
   "categories": [
     "Games"
   ],
+  "realistic": false,
+  "complete": false,
   "pages": {
     "enabled": true,
     "on": {

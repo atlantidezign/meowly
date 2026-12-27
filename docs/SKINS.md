@@ -241,6 +241,12 @@ Optional key at the root of skin.json: list of tags to filter skins in Settings 
 
 **"People" is hidden:** skins with the `People` category do not appear in any list (Settings, editor) until **Ctrl+Shift+P** is pressed in Settings (permanent unlock, `general.peopleUnlocked`). Before the unlock a launcher that uses them shows the default skin (the saved name stays). The category does not appear in the README gallery either (`tools/gen_skins_table.py`, constant `HIDDEN`).
 
+## Complete (`complete`)
+Optional root key: `"complete": true` is a note for skin authors (the skin is complete/publishable). Default `false`, present in every skin. Editor and Skin browser only: it changes nothing in the app.
+
+## Realistic (`realistic`)
+Optional key at the root of skin.json: `"realistic": true` marks skins of real people, characters or objects from movies and series (as opposed to drawings). Default `false`; present in every skin of the repository (true for the **TV** category for now). It is only a label: it does not change how the skin looks. It is shown in the editor (checkbox under the categories) and used by the filters of the **Skin browser** (editor only: button or Ctrl+Shift+B), the table where folder, name, categories and `realistic` of all skins can be edited and applied to the files (see the CHANGELOG).
+
 ## Folders: horizontal only
 Since 23 Dec folders launchers open only horizontally (`right`/`left` directions): the `down`/`up` blocks apply to vertical files launchers. The old editor control "space for names in vertical" and the `folders.itemHeight` key (removed from the code) are no longer needed.
 

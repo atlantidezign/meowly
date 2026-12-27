@@ -213,6 +213,8 @@
   "categories": [
     "Comics"
   ],
+  "realistic": true,
+  "complete": false,
   "pages": {
     "enabled": true,
     "on": {

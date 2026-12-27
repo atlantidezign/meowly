@@ -241,6 +241,12 @@ Chiave opzionale alla radice dello skin.json: elenco di tag per filtrare le skin
 
 **«People» è nascosta:** le skin con la categoria `People` non compaiono in nessun elenco (Impostazioni, editor) finché non si preme **Ctrl+Maiusc+P** nelle Impostazioni (sblocco permanente, `general.peopleUnlocked`). Prima dello sblocco un launcher che le usa mostra la skin predefinita (il nome salvato resta). La categoria non compare nemmeno nella galleria del README (`tools/gen_skins_table.py`, costante `HIDDEN`).
 
+## Completa (`complete`)
+Chiave opzionale alla radice: `"complete": true` è un'annotazione per chi prepara le skin (completa/pubblicabile). Predefinito `false`, presente in tutte le skin. Solo editor e Skin browser: non cambia nulla nell'app.
+
+## Realistic (`realistic`)
+Chiave opzionale alla radice dello skin.json: `"realistic": true` segna le skin di persone, personaggi o oggetti reali da film e serie (non disegni). Predefinito `false`; presente in tutte le skin del repository (true per ora per la categoria **TV**). È solo un'etichetta: non cambia l'aspetto. Compare nell'editor (casella sotto le categorie) e nei filtri dello **Skin browser** (solo dall'editor: pulsante o Ctrl+Maiusc+B), la tabella dove cartella, nome, categorie e `realistic` di tutte le skin si modificano e si applicano ai file (vedi CHANGELOG).
+
 ## Cartelle: solo orizzontali
 Dal 23/12 i launcher di cartelle si aprono solo in orizzontale (versi `right`/`left`): i blocchi `down`/`up` valgono per i launcher di file verticali. Il vecchio controllo «spazio per i nomi in verticale» dell'editor e la chiave `folders.itemHeight` (rimossa dal codice) non servono più.
 

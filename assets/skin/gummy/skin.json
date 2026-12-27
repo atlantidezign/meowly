@@ -213,6 +213,8 @@
   "categories": [
     "Special"
   ],
+  "realistic": false,
+  "complete": false,
   "pages": {
     "enabled": true,
     "on": {

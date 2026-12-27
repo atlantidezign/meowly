@@ -28,6 +28,7 @@ public sealed class SkinEditorWindow : Window
     readonly AppController _app;
     readonly ComboBox _skins = new() { Width = 200 };
     readonly Ui.TagEditor _cats = new();
+    readonly CheckBox _real = new(), _complete = new();
     /// <summary>Nome mostrato della skin (campo «name» del skin.json, non la cartella): al massimo 64 caratteri, unico; si applica con Invio o uscendo dal campo.</summary>
     readonly TextBox _name = new() { Width = 300, MaxLength = SkinService.MaxNameLength, VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
     string _nameOk = "";   // l'ultimo nome valido: quello che è in _work
@@ -121,6 +122,9 @@ public sealed class SkinEditorWindow : Window
         base.OnClosing(e);
     }
 
+    /// <summary>L'editor è aperto su questa skin (finché lo è, lo Skin browser non la modifica).</summary>
+    public static bool IsOpenOn(string id) => _open != null && string.Equals(_open._id, id, StringComparison.OrdinalIgnoreCase);
+
     public static void ShowFor(AppController app, Window? owner, string skinId)
     {
         if (_open != null) { _open.Activate(); return; }
@@ -133,6 +137,11 @@ public sealed class SkinEditorWindow : Window
         _app = app;
         Title = "Editor parametri skin";
         Ui.Themed(this);
+        PreviewKeyDown += (_, e) =>
+        {   // Ctrl+Maiusc+B: Skin browser
+            if (e.Key == Key.B && (Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) == (ModifierKeys.Control | ModifierKeys.Shift))
+            { SkinBrowserWindow.ShowFor(_app, this); e.Handled = true; }
+        };
         ShowInTaskbar = false; Topmost = true;
         Width = 1120; Height = 900; MinWidth = 900; MinHeight = 600;
         var pw = _app.Config.General.PanelWidths ??= new();
@@ -158,6 +167,9 @@ public sealed class SkinEditorWindow : Window
         copyBtn.ToolTip = "Copia tutto il verso scelto in altri versi, oppure prendi tutto da un altro verso.";
         copyBtn.Click += (_, _) => { var m = BuildCopyMenu(); m.PlacementTarget = copyBtn; m.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom; m.IsOpen = true; };
         top.Children.Add(copyBtn);
+        var browserBtn = Ui.Btn(Loc.T("sb.open"), () => SkinBrowserWindow.ShowFor(_app, this), 110); browserBtn.Margin = new Thickness(12, 0, 0, 0);
+        browserBtn.ToolTip = Loc.T("sb.openTip");
+        top.Children.Add(browserBtn);
         _problemsBtn.Click += (_, _) => ShowProblems();
         top.Children.Add(_problemsBtn);
         _dir.SelectedIndex = 0;
@@ -196,6 +208,29 @@ public sealed class SkinEditorWindow : Window
             Ok("Categorie cambiate. Non ancora salvate su disco: usa «Salva su skin.json».");
         };
         root.Children.Add(Top(catRow));
+        _real.Content = "Realistic";
+        _real.ToolTip = Loc.T("sb.realTip");
+        _real.Margin = new Thickness(0, 6, 0, 0);
+        _real.Click += (_, _) =>
+        {
+            if (_loading) return;
+            SkinService.SetRealistic(_work, _real.IsChecked == true);
+            Apply();
+            _app.SkinListChanged();
+            Ok("Realistic cambiato. Non ancora salvato su disco: usa «Salva su skin.json».");
+        };
+        _complete.Content = Loc.T("sb.col.complete");
+        _complete.ToolTip = Loc.T("sb.completeTip");
+        _complete.Margin = new Thickness(0, 2, 0, 0);
+        _complete.Click += (_, _) =>
+        {
+            if (_loading) return;
+            SkinService.SetComplete(_work, _complete.IsChecked == true);
+            Apply();
+            Ok("Completa cambiato. Non ancora salvato su disco: usa «Salva su skin.json».");
+        };
+        root.Children.Add(Top(_real));
+        root.Children.Add(Top(_complete));
         root.Children.Add(Top(Ui.Dim(new TextBlock
         {
             Text = "Le modifiche si vedono subito. Per vedere i versi in basso/alto imposta un launcher su «Verticale»; sinistra/destra dipendono da dove sta la testa. "
@@ -460,7 +495,7 @@ public sealed class SkinEditorWindow : Window
 
     static readonly string[] VersePrefixes = { "", "left.", "down.", "up." };
     /// <summary>Chiavi della radice che non appartengono a nessun verso (il verso base sta alla radice, gli altri nei blocchi).</summary>
-    static readonly HashSet<string> NotVerse = new(StringComparer.OrdinalIgnoreCase) { "name", "categories", "scale", "left", "down", "up", "vertical" };
+    internal static readonly HashSet<string> NotVerse = new(StringComparer.OrdinalIgnoreCase) { "name", "categories", "realistic", "complete", "test", "scale", "left", "down", "up", "vertical" };
 
     string VerseName(int i) => (_dir.Items[i] as string ?? "").Replace(" (base)", "");
 
@@ -511,7 +546,7 @@ public sealed class SkinEditorWindow : Window
     /// Il corpo ha due nomi per lo scostamento: <c>offsetX/offsetY</c> (dal bordo sinistro della testa; base, basso, alto) e <c>offsetXLeft/offsetYLeft</c> (dal bordo destro; verso sinistra).
     /// A numero uguale il disegno è speculare, ma la chiave cambia: copiando tra versi la si converte, altrimenti il verso di arrivo resterebbe senza scostamento.
     /// </summary>
-    static JsonObject ConvertOffsets(JsonObject data, int src, int dst)
+    internal static JsonObject ConvertOffsets(JsonObject data, int src, int dst)
     {
         var res = new JsonObject(); foreach (var kv in data) res[kv.Key] = kv.Value?.DeepClone();
         if (src == dst || res.FirstOrDefault(kv => kv.Key.Equals("body", StringComparison.OrdinalIgnoreCase)).Value is not JsonObject body) return res;
@@ -584,6 +619,8 @@ public sealed class SkinEditorWindow : Window
         if (_work.FirstOrDefault(kv => kv.Key.Equals("categories", StringComparison.OrdinalIgnoreCase)).Value is JsonArray a)
             foreach (var n in a) if (n is JsonValue v && v.TryGetValue<string>(out var s)) l.Add(s);
         _cats.Set(l, SkinService.AllCategories(), false);
+        _real.IsChecked = _work.FirstOrDefault(kv => kv.Key.Equals("realistic", StringComparison.OrdinalIgnoreCase)).Value is JsonValue rv && rv.TryGetValue<bool>(out var rb) && rb;
+        _complete.IsChecked = _work.FirstOrDefault(kv => kv.Key.Equals("complete", StringComparison.OrdinalIgnoreCase)).Value is JsonValue cv && cv.TryGetValue<bool>(out var cb) && cb;
     }
 
     /// <summary>Applica il nome scritto nel campo: se vuoto, troppo lungo o già usato da un'altra skin (incorporate comprese) NON si applica, compare l'errore e il campo torna all'ultimo nome valido.</summary>

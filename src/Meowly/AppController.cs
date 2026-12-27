@@ -181,6 +181,14 @@ public sealed class AppController : IDisposable
             if (string.Equals(SkinService.Resolve(h.Model.Skin), skinId, StringComparison.OrdinalIgnoreCase)) h.ApplySkin();
     }
 
+    /// <summary>La cartella (id) di una skin è stata rinominata dallo Skin browser: i launcher che la usavano passano al nome nuovo.</summary>
+    public void SkinRenamed(string oldId, string newId)
+    {
+        foreach (var h in Hosts)
+            if (string.Equals(h.Model.Skin, oldId, StringComparison.OrdinalIgnoreCase)) { h.Model.Skin = newId; h.ApplySkin(); }
+        ConfigService.RequestSave();
+    }
+
     /// <summary>Le skin «People» sono state sbloccate: i launcher che le usano le mostrano, le Impostazioni ricostruiscono gli elenchi.</summary>
     public void SkinsUnlocked()
     {
