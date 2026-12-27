@@ -208,6 +208,7 @@ public sealed class ConfigService
         c.General ??= new();
         if (c.General.Language is not ("auto" or "it" or "en")) c.General.Language = "auto";
         c.Launchers ??= new();
+        SkinService.PeopleUnlocked = c.General.PeopleUnlocked;
         var ids = new HashSet<string>();
         foreach (var l in c.Launchers)
         {

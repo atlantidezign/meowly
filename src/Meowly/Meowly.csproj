@@ -35,4 +35,10 @@
     <EmbeddedResource Include="..\..\docs\en\USER_GUIDE.md" LogicalName="Manual.en.md" Condition="Exists('..\..\docs\en\USER_GUIDE.md')" />
   </ItemGroup>
 
+  <!-- skin categoria People (Ale, Ema, Mamu, Matty): non distribuite. publish.cmd passa -p:ExcludePeople=true;
+       in sviluppo (build/run) restano incluse se le cartelle esistono. L'app funziona anche senza queste cartelle. -->
+  <ItemGroup Condition="'$(ExcludePeople)'=='true'">
+    <Resource Remove="..\..\assets\skin\ale\*;..\..\assets\skin\ema\*;..\..\assets\skin\mamu\*;..\..\assets\skin\matty\*" />
+  </ItemGroup>
+
 </Project>

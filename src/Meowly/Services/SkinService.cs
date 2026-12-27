@@ -327,6 +327,26 @@ public static class SkinService
     public static string[] Available => (_available ??= Discover()).Concat(Runtime.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase)).ToArray();
     static string[]? _available;
 
+    /// <summary>Categoria nascosta finché non si sblocca (Ctrl+Maiusc+P nelle Impostazioni, <c>general.peopleUnlocked</c>).</summary>
+    public const string HiddenCategory = "People";
+    /// <summary>Le skin «People» sono sbloccate; lo imposta la configurazione.</summary>
+    public static bool PeopleUnlocked { get; set; }
+
+    /// <summary>La skin è nascosta (categoria «People» non sbloccata).</summary>
+    public static bool IsHidden(string id)
+        => !PeopleUnlocked && RawCategories(id).Contains(HiddenCategory, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Le skin che si possono vedere ed scegliere: tutte tranne quelle nascoste.</summary>
+    public static string[] Visible => Available.Where(id => !IsHidden(id)).ToArray();
+
+    /// <summary>La skin da usare davvero: quella data se esiste ed è visibile, altrimenti la predefinita (il nome salvato nel config resta com'è).</summary>
+    public static string Effective(string? id) { var r = Resolve(id); return IsHidden(r) ? Fallback : r; }
+
+    static string[] RawCategories(string id)
+    {
+        try { return NormCategories(GetCore(Resolve(id), SkinMode.Right).Def.Categories).ToArray(); } catch { return Array.Empty<string>(); }
+    }
+
     /// <summary>Trova da sole le skin incorporate (cartelle di assets/skin con un skin.json): per aggiungerne una basta creare la cartella e ricompilare.</summary>
     static string[] Discover()
     {
@@ -368,7 +388,7 @@ public static class SkinService
     /// </summary>
     public static Skin Get(string? id, SkinMode mode = SkinMode.Right)
     {
-        id = Resolve(id);
+        id = Effective(id);
         try { return GetCore(id, mode); }
         catch when (!id.Equals(Fallback, StringComparison.OrdinalIgnoreCase) && !Overrides.ContainsKey(id))
         {   // skin rovinata (file mancante, valori assurdi): l'app non si ferma, usa la skin predefinita. L'editor (Overrides) invece vede l'errore.
@@ -1086,17 +1106,17 @@ public static class SkinService
     /// <summary>Le categorie della skin (anche quelle in modifica nell'editor).</summary>
     public static string[] CategoriesOf(string id)
     {
-        try { return NormCategories(Get(id).Def.Categories).ToArray(); } catch { return Array.Empty<string>(); }
+        try { return NormCategories(GetCore(Resolve(id), SkinMode.Right).Def.Categories).ToArray(); } catch { return Array.Empty<string>(); }
     }
 
     /// <summary>Tutte le categorie usate da almeno una skin, in ordine alfabetico.</summary>
     public static string[] AllCategories()
-        => Available.SelectMany(CategoriesOf).GroupBy(c => c, StringComparer.OrdinalIgnoreCase).Select(g => g.First())
+        => Visible.SelectMany(CategoriesOf).GroupBy(c => c, StringComparer.OrdinalIgnoreCase).Select(g => g.First())
                     .OrderBy(c => c, StringComparer.CurrentCultureIgnoreCase).ToArray();
 
     /// <summary>Le skin di una categoria (vuota = tutte), nell'ordine di <see cref="Available"/>.</summary>
     public static string[] InCategory(string? category)
-        => string.IsNullOrEmpty(category) ? Available : Available.Where(id => CategoriesOf(id).Contains(category, StringComparer.OrdinalIgnoreCase)).ToArray();
+        => string.IsNullOrEmpty(category) ? Visible : Visible.Where(id => CategoriesOf(id).Contains(category, StringComparer.OrdinalIgnoreCase)).ToArray();
 
     /// <summary>Scrive «categories» nel json togliendo le varianti con altre maiuscole; senza categorie toglie la chiave.</summary>
     public static void SetCategories(JsonObject o, IEnumerable<string?> cats)

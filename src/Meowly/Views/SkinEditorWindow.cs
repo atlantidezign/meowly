@@ -254,18 +254,18 @@ public sealed class SkinEditorWindow : Window
         Panel.SetZIndex(_toasts, 100); shell.Children.Add(_toasts);
         Content = shell;
 
-        var ids = SkinService.Available;
+        var ids = SkinService.Visible;
         Ui.FillSkinCombo(_skins, ids);
-        _skins.SelectedIndex = Math.Max(0, Array.IndexOf(ids, SkinService.Resolve(skinId)));
+        _skins.SelectedIndex = Math.Max(0, Array.IndexOf(ids, SkinService.Effective(skinId)));
         _skins.SelectionChanged += (_, _) =>
         {
             if (_loading || _skins.SelectedIndex < 0) return;
-            var next = SkinService.Available[_skins.SelectedIndex];
+            var next = SkinService.Visible[_skins.SelectedIndex];
             if (next == _id) return;
             if (!ConfirmDiscard())
             {   // annullato: la combo torna sulla skin in modifica
                 _loading = true;
-                try { _skins.SelectedIndex = Math.Max(0, Array.IndexOf(SkinService.Available, _id)); } finally { _loading = false; }
+                try { _skins.SelectedIndex = Math.Max(0, Array.IndexOf(SkinService.Visible, _id)); } finally { _loading = false; }
                 return;
             }
             Load(next);
@@ -563,7 +563,7 @@ public sealed class SkinEditorWindow : Window
         _work = SkinService.LoadForEdit(id, out _path);
         _images = SkinService.ImagesOf(id);
         SyncName();
-        _skins.SelectedIndex = Math.Max(0, Array.IndexOf(SkinService.Available, id));
+        _skins.SelectedIndex = Math.Max(0, Array.IndexOf(SkinService.Visible, id));
         SkinService.Overrides.Remove(id);
         _app.SkinEdited(id);
         int keep = _tabs.SelectedIndex;
@@ -599,7 +599,7 @@ public sealed class SkinEditorWindow : Window
         SkinService.SetName(_work, n);
         Apply();
         bool was = _loading; _loading = true;   // l'elenco delle skin mostra il nome nuovo
-        try { var ids = SkinService.Available; Ui.FillSkinCombo(_skins, ids); _skins.SelectedIndex = Math.Max(0, Array.IndexOf(ids, _id)); }
+        try { var ids = SkinService.Visible; Ui.FillSkinCombo(_skins, ids); _skins.SelectedIndex = Math.Max(0, Array.IndexOf(ids, _id)); }
         finally { _loading = was; }
         Ok("Nome cambiato in «" + n + "». Non ancora salvato su disco: usa «Salva su skin.json».");
     }

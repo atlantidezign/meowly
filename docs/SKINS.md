@@ -2,6 +2,8 @@
 
 > Indice rapido: **file e cartella** (qui sotto) · **numeri di `skin.json`** (tabella) · **versi di apertura** · **ricerca** · **editor dei parametri** (Ctrl+Maiusc+E nelle Impostazioni: immagini, composizione, tagli, testo, controllo di completezza) · **importare ed esportare temi** (Impostazioni → Skin) senza ricompilare. Le sette immagini di base sono obbligatorie: testa, corpo, freccia verso la testa, freccia verso la coda, «+», campo di ricerca e X della ricerca.
 
+> **Galleria nel README:** dopo aver aggiunto o rinominato una skin (o cambiato `categories`) esegui `python tools/gen_skins_table.py` per aggiornare la tabella delle skin nel `README.md` (`--check` per solo verificare).
+
 
 Una skin è una cartella `assets/skin/<nome>/` (nella radice del progetto: l'app la incorpora da lì, basta ricompilare; le sottocartelle come `_wip` non vengono incluse) con `head.png`, `body.png`, `skin.json` e le immagini dei pulsanti. L'app non taglia niente a mano: ritaglia da sola le immagini all'avvio usando i numeri di `skin.json`.
 
@@ -234,6 +236,10 @@ Il launcher di tipo «Pet» (si sblocca con Ctrl+Maiusc+E, vedi [PET.md](PET.md)
 
 ## Categorie (`categories`)
 Chiave opzionale alla radice dello skin.json: elenco di tag per filtrare le skin nelle Impostazioni (combo «Categoria»: Tutte + quelle esistenti). Esempio: `"categories": ["Animals", "Cats"]`. Massimo 8 per skin, 24 caratteri ciascuna, i doppioni (maiuscole/minuscole uguali) si tolgono. Senza il campo la skin compare solo in «Tutte». Nell'editor si gestiscono a tag (riga «Categorie»).
+
+**«People» non è distribuita:** le cartelle `ale`, `ema`, `mamu`, `matty` sono in `.gitignore` e `publish.cmd` le esclude dall'exe (`-p:ExcludePeople=true`; `publish-ale.cmd` (locale, non in git) le include per la versione personale); esistono solo sul PC di sviluppo. Se mancano l'app funziona normalmente.
+
+**«People» è nascosta:** le skin con la categoria `People` non compaiono in nessun elenco (Impostazioni, editor) finché non si preme **Ctrl+Maiusc+P** nelle Impostazioni (sblocco permanente, `general.peopleUnlocked`). Prima dello sblocco un launcher che le usa mostra la skin predefinita (il nome salvato resta). La categoria non compare nemmeno nella galleria del README (`tools/gen_skins_table.py`, costante `HIDDEN`).
 
 ## Cartelle: solo orizzontali
 Dal 23/12 i launcher di cartelle si aprono solo in orizzontale (versi `right`/`left`): i blocchi `down`/`up` valgono per i launcher di file verticali. Il vecchio controllo «spazio per i nomi in verticale» dell'editor e la chiave `folders.itemHeight` (rimossa dal codice) non servono più.

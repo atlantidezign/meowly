@@ -35,6 +35,12 @@ Meowly: launcher WPF .NET 8 per Windows. Più **launcher** (icona-testa trascina
 ## Firma dell'exe (22/12)
 `publish.cmd sign` firma con signtool (SHA256) usando l'impronta in `MEOWLY_SIGN_THUMBPRINT` o `tools\sign.local.txt` (ignorato da git); `tools\make_dev_cert.ps1 [-Save] [-Trust]` crea il certificato autofirmato `CN=Meowly Dev`. Vale solo sui PC dove è attendibile. Per la distribuzione serve un certificato vero (SignPath Foundation, a pagamento o Trusted Signing: vedi TODO). **Da provare su Windows**: creazione certificato, `-Trust`, firma, `signtool verify`, Proprietà → Firme digitali, messaggi di errore.
 
+## Skin People non distribuite (27/12)
+`.gitignore` + `ExcludePeople=true` (default di `publish.cmd`; `publish-ale.cmd`, locale e ignorato da git, le include per uso personale): Ale, Ema, Mamu, Matty non entrano nell'exe né nel repo (da fare a mano: `git rm -r --cached` sulle 4 cartelle). In sviluppo restano usabili se presenti. Da provare con un publish su Windows.
+
+## Skin «People» nascoste (26/12)
+Categoria `People` nascosta in tutti gli elenchi finché non si preme **Ctrl+Maiusc+P** nelle Impostazioni (`general.peopleUnlocked`, permanente). Bloccate: un launcher con skin People mostra la predefinita, il config non cambia. Fuori dal README pubblico (`HIDDEN` in `tools/gen_skins_table.py`). Compila; da provare su Windows. Dettagli nel CHANGELOG.
+
 ## Idea in corso: launcher «Pet» (23/12)
 Terzo tipo di launcher, nascosto/da sbloccare, immagine 1:1 che si apre e si chiude (niente icone, pulsanti, ricerca; il corpo si allunga solo con la maniglia). Proposta completa in [PET.md](PET.md): **implementato il 23/12 (compila nel controllo C#, da provare su Windows)**. Decisioni 23/12: sblocco con Ctrl+Maiusc+E, tutte le direzioni, ripiego sul corpo intero così com'è. **24/12: niente tamagotchi**; il Pet è il banco di prova del corpo (maniglia di allungamento, `petLength`).
 

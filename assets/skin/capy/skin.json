@@ -1,5 +1,8 @@
 {
   "name": "Capy",
+  "categories": [
+    "Base"
+  ],
   "scale": 0.24,
   "head": {
     "file": "head.png"

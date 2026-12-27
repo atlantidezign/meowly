@@ -181,6 +181,13 @@ public sealed class AppController : IDisposable
             if (string.Equals(SkinService.Resolve(h.Model.Skin), skinId, StringComparison.OrdinalIgnoreCase)) h.ApplySkin();
     }
 
+    /// <summary>Le skin «People» sono state sbloccate: i launcher che le usano le mostrano, le Impostazioni ricostruiscono gli elenchi.</summary>
+    public void SkinsUnlocked()
+    {
+        foreach (var h in Hosts) h.ApplySkin();
+        _settings?.ReloadAll();
+    }
+
     /// <summary>L'elenco delle skin è cambiato (tema importato): aggiorna le Impostazioni.</summary>
     public void SkinListChanged() => _settings?.ReloadAll();
 

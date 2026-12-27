@@ -6,6 +6,8 @@ rem   publish.cmd small        exe leggero (pochi MB, richiede .NET 8 Desktop Ru
 rem   publish.cmd sign         come sopra, poi firma publish\Meowly.exe (signtool, SHA256)
 rem   publish.cmd small sign   le opzioni si possono combinare (in qualsiasi ordine)
 rem
+rem   Le skin People NON vengono incluse (-p:ExcludePeople=true, vedi csproj), salvo che MEOWLY_INCLUDE_PEOPLE sia definita.
+rem
 rem FIRMA (opzione "sign")
 rem   Serve signtool (Windows SDK) nel PATH, oppure in "Windows Kits\10\bin\<versione>\x64".
 rem   Certificato: impronta (thumbprint) letta da
@@ -24,6 +26,8 @@ rem   La password del pfx non va mai scritta qui dentro (usare una variabile d'a
 
 set "SMALL=0"
 set "SIGN=0"
+set "EXPEOPLE=true"
+if defined MEOWLY_INCLUDE_PEOPLE set "EXPEOPLE=false"
 
 :parse
 if "%~1"=="" goto parsed
@@ -39,11 +43,11 @@ goto parse
 
 if "%SMALL%"=="1" goto publish_small
 
-dotnet publish src\Meowly\Meowly.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false -o publish
+dotnet publish src\Meowly\Meowly.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false -p:ExcludePeople=%EXPEOPLE% -o publish
 goto published
 
 :publish_small
-dotnet publish src\Meowly\Meowly.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -p:DebugSymbols=false -o publish
+dotnet publish src\Meowly\Meowly.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -p:DebugSymbols=false -p:ExcludePeople=%EXPEOPLE% -o publish
 
 :published
 if errorlevel 1 (

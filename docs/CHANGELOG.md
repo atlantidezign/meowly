@@ -2,6 +2,39 @@
 
 **Versione 1.0.0** (prima uscita pubblica, la numerazione riparte da qui). Le sigle v2.x, v3.x e 3.2 più sotto sono i numeri interni di sviluppo: tutto quello che c'è confluisce nella 1.0.0. Le funzioni non ancora provate su Windows sono segnate «da provare».
 
+## Skin People fuori dalla distribuzione (27/12)
+- **Richiesta**: le skin People (Ale, Ema, Mamu, Matty) erano solo nascoste, ma i file restavano nell'app: chiunque poteva vederli. Ora **non vengono distribuite**.
+- **Repo**: `.gitignore` ignora `assets/skin/ale/`, `ema/`, `mamu/`, `matty/`. Erano già tracciate (40 file): per toglierle dal repo serve **`git rm -r --cached assets/skin/ale assets/skin/ema assets/skin/mamu assets/skin/matty`** (restano sul disco). Restano comunque nella cronologia git passata.
+- **Pacchetto**: `Meowly.csproj` rimuove quelle cartelle dalle risorse quando `ExcludePeople=true`; `publish.cmd` lo passa **per default** (release pubblica); **`publish-ale.cmd`** (file locale, in `.gitignore`) fa la versione personale con le People incluse (stesse opzioni `small`/`sign`; imposta `MEOWLY_INCLUDE_PEOPLE` e chiama `publish.cmd`). `build.cmd`/`run.cmd` le includono ancora se le cartelle esistono (sviluppo).
+- **Senza cartelle**: nessun cambio al codice; il glob delle risorse non trova nulla e le People restano sbloccabili (Ctrl+Maiusc+P) solo dove le skin esistono. Un config con skin People mostra la predefinita. Nessun riferimento ai nomi nel codice. Non compilato su Windows: da provare un `publish.cmd` e verificare che l'exe non contenga le People.
+
+## Skin «People» nascoste fino allo sblocco (26/12)
+- **Richiesta**: le skin della categoria **People** (Ale, Ema, Mamu, Matty) sono nascoste finché non vengono sbloccate **una volta per tutte**.
+- **Sblocco**: **Ctrl+Maiusc+P** nelle Impostazioni (come Ctrl+Maiusc+E per l'editor/Pet). Imposta `general.peopleUnlocked = true` nel config (persistente, anche a mano) e mostra un avviso; un secondo Ctrl+Maiusc+P dice solo che è già sbloccato. Subito dopo launcher ed elenchi si ricostruiscono.
+- **Finché sono bloccate**: non compaiono né nella combo «Aspetto» del launcher, né nell'elenco della scheda Skin, né nell'editor delle skin, e la categoria «People» sparisce dalla combo «Categoria». Il nome della skin salvato nel config **non viene toccato**: un launcher che usa una skin People (config scritto a mano, importato o di prima) mostra la skin predefinita finché è bloccato, e torna alla sua dopo lo sblocco.
+- **Codice**: `AppConfig.General.PeopleUnlocked`; `SkinService.PeopleUnlocked`, `HiddenCategory`, `IsHidden`, `Visible` (al posto di `Available` in tutti gli elenchi), `Effective` (usata da `Get`); `AppController.SkinsUnlocked`. Compila (check C#); da provare su Windows.
+- **README pubblico**: `tools/gen_skins_table.py` salta le skin nascoste (`HIDDEN = {"people"}`): la categoria People **non compare** nella galleria (ora 82 skin). Il resto della galleria non cambia.
+
+## Galleria delle skin nel README (26/12)
+- **Richiesta**: nel README principale (inglese) un paragrafo «Skins (N skins)» con tabella divisa per categoria: testa ridotta (~25%) e nome sotto.
+- Nuovo `tools/gen_skins_table.py` (Python 3, solo libreria standard): legge `name` e `categories` da ogni `assets/skin/*/skin.json` e la `head.png`, e riscrive il blocco tra `<!-- SKINS:START -->` e `<!-- SKINS:END -->` del README (titolo con il conteggio, una tabella HTML per categoria, 6 colonne, testa a 130 px). Le skin senza `categories` finiscono in «Other». Incluse anche le skin di prova.
+- **Da rieseguire** (`python tools/gen_skins_table.py`) ogni volta che si aggiunge, rinomina o ricategorizza una skin; `--check` verifica soltanto (esce con 1 se il README è vecchio). Non toccare a mano il blocco generato.
+- Prima generazione: 86 skin (Animals 63, Comics 7, Games 5, People 5, Special 1, Other 5). Non è codice dell'app: niente da compilare.
+- **Aggiornamento (26/12)**: categoria **Base** (prima nel README) per Capy, Corgy, Meow, Mukky e Tricy (`categories` nei loro skin.json); skin «Glassy» rinominata «Gummy» (nome e cartella `assets/skin/gummy`, nessun altro riferimento nel codice). Lara spostata da People a **Games**. Galleria rigenerata: 86 skin.
+
+## Altre 8 skin animali da `_wip/work/todo` (26/12)
+- Stesso procedimento (base `ale`, geometria da ritoccare con l'editor), categoria **Animals**, non di prova: Alien, Cavia, Ciwa, Dodo, Gyra, Indy, Spider, Yeti.
+
+## Altre 6 skin da `_wip/work/todo` (26/12)
+- Create da coppie `NOME_body.png`/`NOME_head.png` come la tornata precedente (file e `skin.json` presi da `ale`, geometria da ritoccare con l'editor). Tutte di prova.
+- **Comics**: Goldrake, Great Mazinger, Jeeg, Mazinger Z, Video Girl Ai. **Games**: Sakai.
+- La skin «Doraemon1» (tornata precedente) ora è l'unica Doraemon: nome visibile «Doraemon» (la cartella era già `doraemon`, nessun riferimento da cambiare).
+
+## Nuove skin da `_wip/work/todo` (26/12)
+- 16 nuove skin create da coppie `NOME_body.png`/`NOME_head.png`: cartella `assets/skin/NOME/` con `head.png` e `body.png` (rinominati), più gli altri file e lo `skin.json` presi da `assets/skin/ale` (nome, categoria e flag di prova aggiornati; geometria e posizioni di `ale` da ritoccare con l'editor per ogni skin).
+- **Animals** (non di prova): Bassot, Coccy, Gray, Gufy, Orsy, Polar, Quack, Riccio, Scimmy, Scotty.
+- **Comics** (prova): Doraemon1, Doraemon2, Mazy. **Games** (prova): Aloy, Kratos. **Special** (prova): Glassy.
+
 ## Elementi mancanti nel launcher (24/12)
 - **Richiesta**: cosa succede se un programma o cartella non c'è più (disinstallato/cancellato). Prima: pallino rosso con «!» e clic che provava comunque a lanciare.
 - **Ora**: icona in grigio e sbiadita (`Imaging.Gray`, alfa conservato) con segno rosso «divieto» in basso a destra; tooltip con «⚠ Percorso non trovato», il percorso e «Clic: modifica il percorso». Il clic (e Invio dalla ricerca) apre «Modifica elemento» invece di lanciare; restano tasto destro (modifica, elimina), trascinamento e selezione; «Avvia» e «Mostra in Esplora risorse» disattivati. Il contenuto di cartelle (voci virtuali) non è mai segnato.

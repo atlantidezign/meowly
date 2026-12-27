@@ -55,6 +55,7 @@ public static class Loc
         A("bar.onlyFolders", "Questo launcher accetta solo cartelle: {0} elemento/i ignorato/i.", "This launcher only accepts folders: {0} item(s) ignored.");
         A("lch.typeQ", "Che tipo di launcher vuoi creare?", "What kind of launcher do you want to create?");
         A("lch.typeFiles", "File", "Files"); A("lch.typeFolders", "Cartelle", "Folders");
+        A("skin.peopleUnlocked", "Skin «People» sbloccate: ora compaiono negli elenchi.", "“People” skins unlocked: they now show up in the lists."); A("skin.peopleAlready", "Le skin «People» sono già sbloccate.", "“People” skins are already unlocked.");
         A("lch.typePet", "Pet", "Pet"); A("lch.petUnlocked", "Tipo di launcher «Pet» sbloccato: ora lo trovi tra le scelte di «Nuovo».", "Launcher type “Pet” unlocked: you will now find it when creating a new launcher.");
         A("set.petNote", "Un simpatico amico per il desktop.", "A friendly buddy for your desktop.");
         A("set.type", "Tipo", "Type"); A("set.iconScale", "Dimensione icone %", "Icon size %"); A("set.spacing", "Spazio tra le icone", "Icon spacing");

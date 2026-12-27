@@ -53,6 +53,8 @@ public sealed class SettingsWindow : Window
         // strumento nascosto per chi prepara le skin: editor dei parametri (Ctrl+Maiusc+E)
         PreviewKeyDown += (_, e) =>
         {
+            if (e.Key == System.Windows.Input.Key.P && (System.Windows.Input.Keyboard.Modifiers & (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift)) == (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift))
+            { UnlockPeople(); e.Handled = true; }
             if (e.Key == System.Windows.Input.Key.E && (System.Windows.Input.Keyboard.Modifiers & (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift)) == (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift))
             { OpenEditor(); e.Handled = true; }
         };
@@ -114,12 +116,12 @@ public sealed class SettingsWindow : Window
         var was = _filling; _filling = true;
         try
         {
-            var cur = Cur?.Model.Skin ?? "default";
+            var cur = SkinService.Effective(Cur?.Model.Skin);
             var cats = SkinService.AllCategories();
             if (!cats.Any(c => c.Equals(_skinCat, StringComparison.OrdinalIgnoreCase))) _skinCat = "";
             _skinIds = SkinService.InCategory(_skinCat);
             if (resetIfMissing && _skinCat.Length > 0 && Array.FindIndex(_skinIds, a => a.Equals(cur, StringComparison.OrdinalIgnoreCase)) < 0)
-            { _skinCat = ""; _skinIds = SkinService.Available; }
+            { _skinCat = ""; _skinIds = SkinService.Visible; }
             Ui.FillCategoryCombo(_catBox, cats, _skinCat);
             Ui.FillSkinCombo(_skinBox, _skinIds);
             _skinBox.SelectedIndex = Array.FindIndex(_skinIds, a => a.Equals(cur, StringComparison.OrdinalIgnoreCase));
@@ -132,7 +134,7 @@ public sealed class SettingsWindow : Window
         var allCats = SkinService.AllCategories();
         if (!allCats.Any(c => c.Equals(_listCat, StringComparison.OrdinalIgnoreCase))) _listCat = "";
         var ids = SkinService.InCategory(_listCat);
-        if (ids.Length == 0) { _listCat = ""; ids = SkinService.Available; }
+        if (ids.Length == 0) { _listCat = ""; ids = SkinService.Visible; }
         if (_skinSel.Length == 0 || Array.FindIndex(ids, a => a.Equals(_skinSel, StringComparison.OrdinalIgnoreCase)) < 0) _skinSel = ids.FirstOrDefault(a => a.Equals(Cur?.Model.Skin, StringComparison.OrdinalIgnoreCase)) ?? ids[0];
         var root = new Grid { Margin = new Thickness(12) };
         root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(280), MinWidth = 200 });
@@ -564,6 +566,15 @@ public sealed class SettingsWindow : Window
         right.Children.Add(_tree);
         RefreshLaunchers();
         return root;
+    }
+
+    /// <summary>Ctrl+Maiusc+P (nascosto): sblocca per sempre le skin della categoria «People»; poi si aggiornano elenchi e launcher.</summary>
+    void UnlockPeople()
+    {
+        if (_app.Config.General.PeopleUnlocked) { ConfirmDialog.Info(Loc.T("skin.peopleAlready"), this); return; }
+        _app.Config.General.PeopleUnlocked = true; SkinService.PeopleUnlocked = true; _app.ConfigService.RequestSave();
+        _app.SkinsUnlocked();
+        ConfirmDialog.Info(Loc.T("skin.peopleUnlocked"), this);
     }
 
     /// <summary>Ctrl+Maiusc+E: apre l'editor delle skin per il launcher selezionato; la prima volta sblocca anche il tipo di launcher «Pet».</summary>
