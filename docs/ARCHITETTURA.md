@@ -24,7 +24,7 @@ src/Meowly/
   Views/                   AnchorWindow, BarWindow, SettingsWindow (schede Launcher, Skin, Applicazione, Dati, «?»), AboutPanel, ManualWindow,
                            SkinEditorWindow, dialoghi, Ui
   (assets/skin/<nome>/ nella radice) skin.json + head.png + body.png + pulsanti, incorporati come Assets/Skins/<nome>/
-docs/                      questa documentazione, SKINS.md; docs/en/USER_GUIDE.md = guida in inglese
+docs/                      questa documentazione, SKINS.md; docs/USER_GUIDE.md, CHANGELOG.md = inglese; docs/it/ = originali italiani (GUIDA_UTENTE, CHANGELOG, SKINS)
 build.cmd, run.cmd         compilazione e avvio (vedi README)
 publish.cmd [small] [sign] exe unico in publish\; con `sign` lo firma (signtool)
 tools/                     make_dev_cert.ps1 (certificato di sviluppo), make_ico.py; sign.local.txt (impronta, ignorato da git)

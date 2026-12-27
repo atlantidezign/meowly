@@ -30,9 +30,9 @@
     <Resource Include="..\..\assets\skin\*\*.json" Link="Assets\Skins\%(RecursiveDir)%(Filename)%(Extension)" />
     <Resource Include="Assets\meowly.ico" />
     <!-- manuale utente incorporato nell'exe (finestra «?» → Leggi il manuale): Manual.<lingua>.md.
-         Per aggiungere una lingua: docs/<lingua>/USER_GUIDE.md + una riga qui + il codice in Loc.Languages (nessun codice C# da toccare altrove). -->
-    <EmbeddedResource Include="..\..\docs\GUIDA_UTENTE.md" LogicalName="Manual.it.md" />
-    <EmbeddedResource Include="..\..\docs\en\USER_GUIDE.md" LogicalName="Manual.en.md" Condition="Exists('..\..\docs\en\USER_GUIDE.md')" />
+         Per aggiungere una lingua: docs/<lingua>/GUIDA_UTENTE.md (o USER_GUIDE.md per l'inglese) + una riga qui + il codice in Loc.Languages (nessun codice C# da toccare altrove). -->
+    <EmbeddedResource Include="..\..\docs\it\GUIDA_UTENTE.md" LogicalName="Manual.it.md" />
+    <EmbeddedResource Include="..\..\docs\USER_GUIDE.md" LogicalName="Manual.en.md" Condition="Exists('..\..\docs\USER_GUIDE.md')" />
   </ItemGroup>
 
   <!-- skin categoria People (Ale, Ema, Mamu, Matty): non distribuite. publish.cmd passa -p:ExcludePeople=true;

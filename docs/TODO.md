@@ -127,4 +127,4 @@ Per la guida utente e per il README, da scattare con elenchi di esempio (nomi e 
 
 ## Traduzione inglese (da fare più avanti)
 - L'editor delle skin (Ctrl+Maiusc+E) è scritto solo in italiano nel codice (nessun `Loc.T`), comprese le spiegazioni di sezione e di gruppo. Da portare su `Loc` it/en.
-- Guida utente, SKINS, README e docs sono solo in italiano: proposta `docs/en/` (README e guida utente per primi). L'utente: «per ora lasciamo così».
+- Guida utente, SKINS, README e docs sono solo in italiano: FATTO 27/12: USER_GUIDE, SKINS e CHANGELOG ora in inglese in `docs/` (originali italiani in `docs/it/`); STATO, TODO, ARCHITETTURA, PET restano in italiano come note interne.

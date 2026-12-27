@@ -4,7 +4,7 @@
 
 A fluffy launcher for Windows 10/11 (WPF, .NET 8): one or more draggable heads on your desktop; from each one a bar with your files or your folders slides out, to the right (or to the left, near the screen edge). Every launcher has a type (Files or Folders) and a graphic skin. Light/dark/system theme, English and Italian.
 
-**User manual:** it is built into the app (Settings → **?** tab → *Read the user manual*), in English and Italian. The sources are [docs/en/USER_GUIDE.md](docs/en/USER_GUIDE.md) (English) and [docs/GUIDA_UTENTE.md](docs/GUIDA_UTENTE.md) (Italian).
+**User manual:** it is built into the app (Settings → **?** tab → *Read the user manual*), in English and Italian. The sources are [docs/USER_GUIDE.md](docs/USER_GUIDE.md) (English) and [docs/it/GUIDA_UTENTE.md](docs/it/GUIDA_UTENTE.md) (Italian).
 
 The developer documentation is in [`docs/`](docs/README.md) (with an index, currently in Italian only):
 
@@ -160,6 +160,10 @@ Pick one per launcher in Settings → Launcher. Folders in `assets/skin/<name>/`
 <!-- SKINS:END -->
 
 *Adding a skin? Re-run `python tools/gen_skins_table.py` to refresh the gallery above (`--check` only verifies it).*
+
+## Disclaimer
+
+Meowly is a non-profit, free project. Some skins resemble characters from comics, cartoons, video games and the like: they are meant purely as a **fan tribute**, with no commercial intent. If you believe any of them infringes a copyright, please write to [atlantidezign@gmail.com](mailto:atlantidezign@gmail.com?subject=Meowly%20copyright%20notice), stating in the subject that it is a copyright notice, and it will be removed.
 
 ## Build
 

@@ -1,467 +1,475 @@
 # Changelog
 
-**Versione 1.0.0** (prima uscita pubblica, la numerazione riparte da qui). Le sigle v2.x, v3.x e 3.2 più sotto sono i numeri interni di sviluppo: tutto quello che c'è confluisce nella 1.0.0. Le funzioni non ancora provate su Windows sono segnate «da provare».
+**Version 1.0.0** (first public release; numbering restarts here). The v2.x, v3.x and 3.2 labels further down are internal development numbers: everything listed folds into 1.0.0. Features not yet tried on Windows are marked "to be tested". Dates are day/month (2026).
 
-## Skin People fuori dalla distribuzione (27/12)
-- **Richiesta**: le skin People (Ale, Ema, Mamu, Matty) erano solo nascoste, ma i file restavano nell'app: chiunque poteva vederli. Ora **non vengono distribuite**.
-- **Repo**: `.gitignore` ignora `assets/skin/ale/`, `ema/`, `mamu/`, `matty/`. Erano già tracciate (40 file): per toglierle dal repo serve **`git rm -r --cached assets/skin/ale assets/skin/ema assets/skin/mamu assets/skin/matty`** (restano sul disco). Restano comunque nella cronologia git passata.
-- **Pacchetto**: `Meowly.csproj` rimuove quelle cartelle dalle risorse quando `ExcludePeople=true`; `publish.cmd` lo passa **per default** (release pubblica); **`publish-ale.cmd`** (file locale, in `.gitignore`) fa la versione personale con le People incluse (stesse opzioni `small`/`sign`; imposta `MEOWLY_INCLUDE_PEOPLE` e chiama `publish.cmd`). `build.cmd`/`run.cmd` le includono ancora se le cartelle esistono (sviluppo).
-- **Senza cartelle**: nessun cambio al codice; il glob delle risorse non trova nulla e le People restano sbloccabili (Ctrl+Maiusc+P) solo dove le skin esistono. Un config con skin People mostra la predefinita. Nessun riferimento ai nomi nel codice. Non compilato su Windows: da provare un `publish.cmd` e verificare che l'exe non contenga le People.
+## Public documentation in English (27 Dec)
+- **Request**: some documents were English (README, in-app manual) and others Italian (CHANGELOG, SKINS, user guide): a legacy of the project. Public documents must be English.
+- **Now**: `docs/CHANGELOG.md` (this file) and `docs/SKINS.md` are English translations; the English user guide moved from `docs/en/USER_GUIDE.md` to `docs/USER_GUIDE.md`. The Italian originals are kept in `docs/it/` (`CHANGELOG.md`, `SKINS.md`, `GUIDA_UTENTE.md`) and are no longer updated, except the user guide which is also the Italian in-app manual. STATO, TODO, ARCHITETTURA and PET stay Italian as internal notes. **From now on new CHANGELOG entries are written in English.**
+- Links updated in `README.md`, `docs/README.md`, `docs/ARCHITETTURA.md`, `docs/STATO.md`, `docs/TODO.md`; `Meowly.csproj` embeds `docs/it/GUIDA_UTENTE.md` (`Manual.it.md`) and `docs/USER_GUIDE.md` (`Manual.en.md`). Not built on Windows: check that the manual still opens in both languages.
 
-## Skin «People» nascoste fino allo sblocco (26/12)
-- **Richiesta**: le skin della categoria **People** (Ale, Ema, Mamu, Matty) sono nascoste finché non vengono sbloccate **una volta per tutte**.
-- **Sblocco**: **Ctrl+Maiusc+P** nelle Impostazioni (come Ctrl+Maiusc+E per l'editor/Pet). Imposta `general.peopleUnlocked = true` nel config (persistente, anche a mano) e mostra un avviso; un secondo Ctrl+Maiusc+P dice solo che è già sbloccato. Subito dopo launcher ed elenchi si ricostruiscono.
-- **Finché sono bloccate**: non compaiono né nella combo «Aspetto» del launcher, né nell'elenco della scheda Skin, né nell'editor delle skin, e la categoria «People» sparisce dalla combo «Categoria». Il nome della skin salvato nel config **non viene toccato**: un launcher che usa una skin People (config scritto a mano, importato o di prima) mostra la skin predefinita finché è bloccato, e torna alla sua dopo lo sblocco.
-- **Codice**: `AppConfig.General.PeopleUnlocked`; `SkinService.PeopleUnlocked`, `HiddenCategory`, `IsHidden`, `Visible` (al posto di `Available` in tutti gli elenchi), `Effective` (usata da `Get`); `AppController.SkinsUnlocked`. Compila (check C#); da provare su Windows.
-- **README pubblico**: `tools/gen_skins_table.py` salta le skin nascoste (`HIDDEN = {"people"}`): la categoria People **non compare** nella galleria (ora 82 skin). Il resto della galleria non cambia.
+## Disclaimer in the README (27 Dec)
+- **Request**: the main README (English) gets a short new "Disclaimer" section, before "Build": non-profit project; skins that resemble characters from comics, cartoons, video games etc. are a fan tribute; if you believe they violate a copyright, write to atlantidezign@gmail.com with a subject line saying it is a copyright report, and they will be removed. Documentation only, no code.
 
-## Galleria delle skin nel README (26/12)
-- **Richiesta**: nel README principale (inglese) un paragrafo «Skins (N skins)» con tabella divisa per categoria: testa ridotta (~25%) e nome sotto.
-- Nuovo `tools/gen_skins_table.py` (Python 3, solo libreria standard): legge `name` e `categories` da ogni `assets/skin/*/skin.json` e la `head.png`, e riscrive il blocco tra `<!-- SKINS:START -->` e `<!-- SKINS:END -->` del README (titolo con il conteggio, una tabella HTML per categoria, 6 colonne, testa a 130 px). Le skin senza `categories` finiscono in «Other». Incluse anche le skin di prova.
-- **Da rieseguire** (`python tools/gen_skins_table.py`) ogni volta che si aggiunge, rinomina o ricategorizza una skin; `--check` verifica soltanto (esce con 1 se il README è vecchio). Non toccare a mano il blocco generato.
-- Prima generazione: 86 skin (Animals 63, Comics 7, Games 5, People 5, Special 1, Other 5). Non è codice dell'app: niente da compilare.
-- **Aggiornamento (26/12)**: categoria **Base** (prima nel README) per Capy, Corgy, Meow, Mukky e Tricy (`categories` nei loro skin.json); skin «Glassy» rinominata «Gummy» (nome e cartella `assets/skin/gummy`, nessun altro riferimento nel codice). Lara spostata da People a **Games**. Galleria rigenerata: 86 skin.
+## People skins left out of the distribution (27 Dec)
+- **Request**: the People skins (Ale, Ema, Mamu, Matty) were only hidden, but the files stayed inside the app: anyone could see them. They are now **not distributed**.
+- **Repo**: `.gitignore` ignores `assets/skin/ale/`, `ema/`, `mamu/`, `matty/`. They were already tracked (40 files): to take them out of the repo you need **`git rm -r --cached assets/skin/ale assets/skin/ema assets/skin/mamu assets/skin/matty`** (they stay on disk). They remain in past git history anyway.
+- **Package**: `Meowly.csproj` removes those folders from the resources when `ExcludePeople=true`; `publish.cmd` passes it **by default** (public release); **`publish-ale.cmd`** (local file, in `.gitignore`) builds the personal version with People included (same `small`/`sign` options; it sets `MEOWLY_INCLUDE_PEOPLE` and calls `publish.cmd`). `build.cmd`/`run.cmd` still include them if the folders exist (development).
+- **Without the folders**: no code change; the resource glob finds nothing and People can be unlocked (Ctrl+Shift+P) only where the skins exist. A config using a People skin shows the default one. No name references in the code. Not built on Windows: try a `publish.cmd` and check that the exe does not contain People.
 
-## Altre 8 skin animali da `_wip/work/todo` (26/12)
-- Stesso procedimento (base `ale`, geometria da ritoccare con l'editor), categoria **Animals**, non di prova: Alien, Cavia, Ciwa, Dodo, Gyra, Indy, Spider, Yeti.
+## "People" skins hidden until unlocked (26 Dec)
+- **Request**: skins in the **People** category (Ale, Ema, Mamu, Matty) are hidden until they are unlocked **once and for all**.
+- **Unlock**: **Ctrl+Shift+P** in Settings (like Ctrl+Shift+E for the editor/Pet). It sets `general.peopleUnlocked = true` in the config (persistent, can also be set by hand) and shows a notice; a second Ctrl+Shift+P only says it is already unlocked. Right after, launchers and lists are rebuilt.
+- **While locked**: they appear neither in the launcher's "Look" combo, nor in the Skin tab list, nor in the skin editor, and the "People" category disappears from the "Category" combo. The skin name saved in the config **is not touched**: a launcher using a People skin (hand-written config, imported, or from before) shows the default skin while locked, and returns to its own after unlocking.
+- **Code**: `AppConfig.General.PeopleUnlocked`; `SkinService.PeopleUnlocked`, `HiddenCategory`, `IsHidden`, `Visible` (replaces `Available` in all lists), `Effective` (used by `Get`); `AppController.SkinsUnlocked`. Compiles (C# check); to be tested on Windows.
+- **Public README**: `tools/gen_skins_table.py` skips hidden skins (`HIDDEN = {"people"}`): the People category **does not appear** in the gallery (now 82 skins). The rest of the gallery is unchanged.
 
-## Altre 6 skin da `_wip/work/todo` (26/12)
-- Create da coppie `NOME_body.png`/`NOME_head.png` come la tornata precedente (file e `skin.json` presi da `ale`, geometria da ritoccare con l'editor). Tutte di prova.
+## Skin gallery in the README (26 Dec)
+- **Request**: in the main README (English) a "Skins (N skins)" paragraph with a table split by category: reduced head (~25%) and name below.
+- New `tools/gen_skins_table.py` (Python 3, standard library only): reads `name` and `categories` from every `assets/skin/*/skin.json` and the `head.png`, and rewrites the block between `<!-- SKINS:START -->` and `<!-- SKINS:END -->` in the README (title with the count, one HTML table per category, 6 columns, head at 130 px). Skins without `categories` go under "Other". Test skins are included too.
+- **Re-run it** (`python tools/gen_skins_table.py`) every time a skin is added, renamed or recategorised; `--check` only verifies (exits with 1 if the README is stale). Do not edit the generated block by hand.
+- First generation: 86 skins (Animals 63, Comics 7, Games 5, People 5, Special 1, Other 5). Not app code: nothing to compile.
+- **Update (26 Dec)**: **Base** category (first in the README) for Capy, Corgy, Meow, Mukky and Tricy (`categories` in their skin.json); the "Glassy" skin renamed "Gummy" (name and folder `assets/skin/gummy`, no other reference in the code). Lara moved from People to **Games**. Gallery regenerated: 86 skins.
+
+## 8 more animal skins from `_wip/work/todo` (26 Dec)
+- Same procedure (based on `ale`, geometry to be tuned with the editor), **Animals** category, not test skins: Alien, Cavia, Ciwa, Dodo, Gyra, Indy, Spider, Yeti.
+
+## 6 more skins from `_wip/work/todo` (26 Dec)
+- Created from `NAME_body.png`/`NAME_head.png` pairs like the previous batch (files and `skin.json` taken from `ale`, geometry to be tuned with the editor). All are test skins.
 - **Comics**: Goldrake, Great Mazinger, Jeeg, Mazinger Z, Video Girl Ai. **Games**: Sakai.
-- La skin «Doraemon1» (tornata precedente) ora è l'unica Doraemon: nome visibile «Doraemon» (la cartella era già `doraemon`, nessun riferimento da cambiare).
+- The "Doraemon1" skin (previous batch) is now the only Doraemon: visible name "Doraemon" (the folder was already `doraemon`, no references to change).
 
-## Nuove skin da `_wip/work/todo` (26/12)
-- 16 nuove skin create da coppie `NOME_body.png`/`NOME_head.png`: cartella `assets/skin/NOME/` con `head.png` e `body.png` (rinominati), più gli altri file e lo `skin.json` presi da `assets/skin/ale` (nome, categoria e flag di prova aggiornati; geometria e posizioni di `ale` da ritoccare con l'editor per ogni skin).
-- **Animals** (non di prova): Bassot, Coccy, Gray, Gufy, Orsy, Polar, Quack, Riccio, Scimmy, Scotty.
-- **Comics** (prova): Doraemon1, Doraemon2, Mazy. **Games** (prova): Aloy, Kratos. **Special** (prova): Glassy.
+## New skins from `_wip/work/todo` (26 Dec)
+- 16 new skins created from `NAME_body.png`/`NAME_head.png` pairs: folder `assets/skin/NAME/` with `head.png` and `body.png` (renamed), plus the other files and the `skin.json` taken from `assets/skin/ale` (name, category and test flag updated; the geometry and positions from `ale` still to be tuned with the editor for each skin).
+- **Animals** (not test): Bassot, Coccy, Gray, Gufy, Orsy, Polar, Quack, Riccio, Scimmy, Scotty.
+- **Comics** (test): Doraemon1, Doraemon2, Mazy. **Games** (test): Aloy, Kratos. **Special** (test): Glassy.
 
-## Elementi mancanti nel launcher (24/12)
-- **Richiesta**: cosa succede se un programma o cartella non c'è più (disinstallato/cancellato). Prima: pallino rosso con «!» e clic che provava comunque a lanciare.
-- **Ora**: icona in grigio e sbiadita (`Imaging.Gray`, alfa conservato) con segno rosso «divieto» in basso a destra; tooltip con «⚠ Percorso non trovato», il percorso e «Clic: modifica il percorso». Il clic (e Invio dalla ricerca) apre «Modifica elemento» invece di lanciare; restano tasto destro (modifica, elimina), trascinamento e selezione; «Avvia» e «Mostra in Esplora risorse» disattivati. Il contenuto di cartelle (voci virtuali) non è mai segnato.
-- **Ricontrollo**: a ogni apertura della barra e alla chiusura delle Impostazioni (`LaunchService.InvalidateExistence`, `AppController.RecheckTargets`); dopo la modifica di un elemento la barra si ridisegna da sola.
-- **Non bloccante**: dischi di rete (UNC/mappati), USB e ottici si controllano in un `Task`; fino all'esito vale l'ultimo noto (all'inizio «esiste»), poi `ExistenceChanged` ridisegna barre ed elenco.
-- Codice: `LaunchService`, `Imaging.Gray`, `BarWindow` (`IconFor`, `MakeTile`, `TipFor`, `LaunchItem`, `FillItemMenu`, `OpenBar`), `AppController`, `Loc` (`bar.brokenHint`). Guide it/en e ARCHITETTURA aggiornate. Compila (controllo C#), **da provare su Windows** (grigio, segno, clic, disco USB scollegato, share di rete irraggiungibile).
+## Missing items in the launcher (24 Dec)
+- **Request**: what happens if a program or folder no longer exists (uninstalled/deleted). Before: a red dot with "!" and a click that tried to launch anyway.
+- **Now**: the icon is greyed out and faded (`Imaging.Gray`, alpha preserved) with a red "forbidden" sign at the bottom right; tooltip with "⚠ Path not found", the path and "Click: edit the path". A click (and Enter from the search) opens "Edit item" instead of launching; right-click (edit, delete), dragging and selection still work; "Launch" and "Show in Explorer" are disabled. The contents of folders (virtual entries) are never flagged.
+- **Re-check**: every time the bar opens and when Settings closes (`LaunchService.InvalidateExistence`, `AppController.RecheckTargets`); after editing an item the bar redraws by itself.
+- **Non-blocking**: network drives (UNC/mapped), USB and optical drives are checked in a `Task`; until the result arrives the last known state applies (initially "exists"), then `ExistenceChanged` redraws bars and list.
+- Code: `LaunchService`, `Imaging.Gray`, `BarWindow` (`IconFor`, `MakeTile`, `TipFor`, `LaunchItem`, `FillItemMenu`, `OpenBar`), `AppController`, `Loc` (`bar.brokenHint`). IT/EN guides and ARCHITETTURA updated. Compiles (C# check), **to be tested on Windows** (grey, sign, click, unplugged USB drive, unreachable network share).
 
-## Paginazione a pallini e pagine esatte (24/12)
-- **Richiesta**: indicatore di pagina (pallino pieno = corrente, vuoti = altre) con lo scroll a pagine, e pagine «da N in N» senza ripetere l'ultima icona.
-- **Pagine esatte** (`arrowItems = 0`): le frecce vanno da una pagina alla successiva (inizio di ogni N icone, N = intere visibili, calcolato in `BarWindow.BuildPages` a ogni layout); l'ultima pagina si ferma a fine corsa. Prima l'ultima icona visibile diventava la prima della pagina dopo.
-- **Pallini**: nuovo blocco `pages` in skin.json (`enabled`, `on`/`off` con `file`/`drawn`, `x`, `y`, `spacing`, `scale`, `size`, `maxDots`; per verso come i pulsanti), vedi SKINS.md. Senza immagini: cerchi disegnati col colore `item.accent`. Clic su un pallino = salta a quella pagina; si aggiornano con frecce, rotellina e animazioni (`UpdateDots` da `ScrollChanged`); più pagine di `maxDots` = finestra scorrevole. Solo con `arrowItems = 0`.
-- **Hover**: il pallino sotto il mouse si ingrandisce (×1,3, 120 ms; costante `DotHoverScale`, non in json né UI). Le pagine esatte restano solo con `arrowItems = 0`: con scroll a N icone i pallini non compaiono (con 100 icone e N=3 sarebbero 34).
-- **Regola interna**: con la sola immagine `on` il pallino vuoto è la stessa immagine al 60% di opacità (`Skin.PageOffAlpha`).
-- **Tutte le skin** (esclusa `_tatty`): copiati `pagination_on.png` e `pagination_off.png` di default e aggiunto in ognuna solo il blocco `pages` di base (valori di default): i versi `left`/`down`/`up` ripiegano sull'immagine di base e la ruotano da soli.
-- **Skin default**: aggiunti i blocchi `pages` (base e per verso) con `pagination_on/off.png` e le copie `left_`/`down_`/`up_`.
-- **Editor skin**: righe immagini «Paginazione: pallino pieno / vuoto», gruppo nella scheda «Pulsanti», primo pallino trascinabile in anteprima (chiave `pages`).
-- Codice: `SkinService` (`SkinPages`, `Skin.PageOn/Off*`), `BarWindow` (`BuildPages`, `GoPage`, `UpdateDots`, rettangolo in `ComputeLayout`), `SkinEditorWindow`. Compilazione C# da verificare, **da provare su Windows** (posizione dei pallini, clic, verticali e apertura a sinistra).
+## Dot pagination and exact pages (24 Dec)
+- **Request**: a page indicator (filled dot = current, empty = others) with paged scrolling, and pages "N by N" without repeating the last icon.
+- **Exact pages** (`arrowItems = 0`): the arrows go from one page to the next (start of every N icons, N = fully visible ones, computed in `BarWindow.BuildPages` at every layout); the last page stops at the end of travel. Before, the last visible icon became the first of the next page.
+- **Dots**: new `pages` block in skin.json (`enabled`, `on`/`off` with `file`/`drawn`, `x`, `y`, `spacing`, `scale`, `size`, `maxDots`; per direction like the buttons), see SKINS.md. Without images: circles drawn with the `item.accent` colour. A click on a dot jumps to that page; they update with the arrows, wheel and animations (`UpdateDots` from `ScrollChanged`); more pages than `maxDots` = sliding window. Only with `arrowItems = 0`.
+- **Hover**: the dot under the mouse grows (×1.3, 120 ms; constant `DotHoverScale`, not in json or UI). Exact pages stay only with `arrowItems = 0`: with scrolling by N icons the dots do not appear (with 100 icons and N=3 there would be 34).
+- **Internal rule**: with only the `on` image the empty dot is the same image at 60% opacity (`Skin.PageOffAlpha`).
+- **All skins** (except `_tatty`): default `pagination_on.png` and `pagination_off.png` copied and only the basic `pages` block (default values) added to each: the `left`/`down`/`up` directions fall back to the base image and rotate it themselves.
+- **Default skin**: `pages` blocks added (base and per direction) with `pagination_on/off.png` and the `left_`/`down_`/`up_` copies.
+- **Skin editor**: image rows "Pagination: filled / empty dot", group in the "Buttons" tab, first dot draggable in the preview (key `pages`).
+- Code: `SkinService` (`SkinPages`, `Skin.PageOn/Off*`), `BarWindow` (`BuildPages`, `GoPage`, `UpdateDots`, rectangle in `ComputeLayout`), `SkinEditorWindow`. C# compilation to be verified, **to be tested on Windows** (dot position, click, vertical and left-opening).
 
-## Documentazione: pulizia tamagotchi e guide (24/12)
-- Tolte da TODO, STATO, PET e ARCHITETTURA le idee «tamagotchi», elementi collezionabili/scaricabili/acquistabili e sblocco a pagamento (la storia sotto resta com'è). Guide utente it/en (che sono anche il manuale in-app) aggiornate con frecce a pagine, splash, animazione di apertura, editor skin (tagli, colori, maniglia Pet).
+## Documentation: tamagotchi and guides cleanup (24 Dec)
+- Removed from TODO, STATO, PET and ARCHITETTURA the "tamagotchi" ideas, collectible/downloadable/purchasable items and paid unlock (the history below stays as it is). IT/EN user guides (which are also the in-app manual) updated with paged arrows, splash, opening animation, skin editor (cuts, colours, Pet handle).
 
-## Apertura e chiusura del corpo (24/12)
-- Effetto slide (come prima): il corpo si apre con un ritaglio che cresce in larghezza (260 ms, EaseOut) e si chiude al contrario (200 ms, EaseIn), senza animazione di opacità. Novità: l'area visibile parte dal centro della testa, in asse, e va verso l'altro lato (aperta a destra: dal centro della faccia verso destra; a sinistra, in verticale e per il Pet è lo stesso nel verso corrispondente). Dalla testa in là non si vede più il rettangolo ai lati della faccia. Codice: `BarWindow.Animate`, margine di `_clip` e `_visW`/`_headC` in `ComputeLayout`. Da provare su Windows.
+## Opening and closing the body (24 Dec)
+- Slide effect (as before): the body opens with a clip that grows in width (260 ms, EaseOut) and closes the opposite way (200 ms, EaseIn), with no opacity animation. New: the visible area starts from the centre of the head, on axis, and moves toward the other side (open to the right: from the centre of the face to the right; for left, vertical and Pet it is the same in the matching direction). Beyond the head you no longer see the rectangle at the sides of the face. Code: `BarWindow.Animate`, margin of `_clip` and `_visW`/`_headC` in `ComputeLayout`. To be tested on Windows.
 
-## Splash di avvio (24/12)
-- All'avvio compare subito il logo (`Assets/naming.png`, lo stesso della scheda «?») con sfondo trasparente e dimensione proporzionale all'area di lavoro (11% della larghezza, min 150, max 240 unità WPF: ~210 px su 1920), al centro dell'area di lavoro dello schermo principale; resta almeno ~0,9 s e poi sfuma (0,35 s). Non prende il focus né i clic, non compare nella barra delle applicazioni. Nuovo `Views/SplashWindow.cs`, chiamato da `App.OnStartup` prima di `AppController.Start`. Se la splash fallisce, l'avvio prosegue comunque.
-- Non provato su Windows (compila solo in verifica C#, XAML non coinvolto).
+## Startup splash (24 Dec)
+- At startup the logo appears immediately (`Assets/naming.png`, the same as in the "?" tab) with a transparent background and a size proportional to the work area (11% of the width, min 150, max 240 WPF units: ~210 px on 1920), at the centre of the work area of the primary screen; it stays at least ~0.9 s and then fades (0.35 s). It takes neither focus nor clicks, and does not appear in the taskbar. New `Views/SplashWindow.cs`, called from `App.OnStartup` before `AppController.Start`. If the splash fails, startup continues anyway.
+- Not tried on Windows (compiles only in the C# check, XAML not involved).
 
-## Frecce di scorrimento a pagine (24/12)
-- **Richiesta**: le frecce scorrevano di un'icona alla volta, scomodo con molte icone. Ora di default scorrono di una **pagina**: con 100 icone e 20 visibili (1-20) la freccia destra mostra 20-39 (l'ultima visibile diventa la prima), la sinistra fa il contrario; sempre su multipli, mai icone tagliate, e a fine corsa si ferma sull'ultimo scatto.
-- **Opzione**: `general.arrowItems` (0 = pagina, default; N = N icone per clic), cursore «Scorrimento con le frecce: icone per clic (0 = una pagina)», 0-20, in Impostazioni → Generali → «Scorrimento e suggerimenti». Tenendo premuta la freccia ripete. La rotellina resta invariata (`wheelLines`).
-- Codice: `BarWindow.Arrow`, `AppConfig.ArrowItems`, `Loc set.arrowItems`. Da provare su Windows (non compilato qui).
+## Scroll arrows by page (24 Dec)
+- **Request**: the arrows scrolled one icon at a time, inconvenient with many icons. Now by default they scroll by one **page**: with 100 icons and 20 visible (1-20) the right arrow shows 20-39 (the last visible one becomes the first), the left does the reverse; always on multiples, never cut-off icons, and at the end of travel it stops on the last step.
+- **Option**: `general.arrowItems` (0 = page, default; N = N icons per click), slider "Scroll with arrows: icons per click (0 = one page)", 0-20, in Settings → General → "Scrolling and tooltips". Holding the arrow repeats. The wheel is unchanged (`wheelLines`).
+- Code: `BarWindow.Arrow`, `AppConfig.ArrowItems`, `Loc set.arrowItems`. To be tested on Windows (not compiled here).
 
-## Editor skin: calamita, selezione multipla, allinea e distribuisci (24/12)
-- **Richiesta**: nell'anteprima di composizione (dove si spostano corpo e pulsanti) un aiuto per allinearli, poter spostare più elementi insieme, bottoni allinea/distribuisci e passi più grandi con la tastiera.
-- **Calamita con linee guida**: lati e centri del gruppo trascinato si agganciano a quelli degli elementi fermi (testa, corpo, pulsanti non selezionati) entro 6 px a schermo (distanza costante a qualsiasi zoom); linee rosa dove coincidono. Alt = senza calamita, casella «Calamita» = spenta.
-- **Selezione multipla**: Ctrl/Maiusc+clic, Maiusc+trascina sullo sfondo (riquadro: seleziona ciò che sta interamente dentro; Ctrl = aggiungi), Ctrl+A, Esc. Si trascinano e si muovono con le frecce tutti insieme.
-- **Allinea** (sinistra, centro verticale, destra, alto, centro orizzontale, basso) e **distribuisci** (orizzontale, verticale: primo e ultimo fermi, spazi uguali) con 8 pulsanti a icona sopra l'anteprima; attivi con almeno 2 (distribuisci 3) elementi selezionati.
-- **Tastiera**: frecce 1 px, Maiusc 10, **Ctrl+Maiusc 50** nell'anteprima di composizione e nell'anteprima dei tagli del corpo (CutPreview); nei campi numerici Ctrl+Maiusc+freccia = ×100 (Maiusc = ×10).
-- **Modello**: i pulsanti sono posizionati rispetto al corpo, quindi spostando il corpo si muovono con lui; con corpo e pulsanti selezionati il corpo prende lo spostamento intero e ai pulsanti resta solo la differenza (`ApplyDeltas`). Tutti gli spostamenti sono a schermo e passano dalle stesse conversioni di prima (`Move`, `ToLogical`), quindi valgono in tutti e 4 i versi. Una sola scrittura nel json per operazione (`Commit`); un clic senza spostare non riscrive più il corpo.
-- Codice: `ComposePreview` riscritto nelle parti di selezione/trascinamento/tastiera (`AttachDrag`, `SnapDelta`, `ShowGuides`, `DoAlign`, `DoDistribute`, marquee); `CutPreview` e `SkinEditorWindow.Nudge` solo per il passo Ctrl+Maiusc. Compila nel controllo C# (nessun errore nei miei file), **da provare su Windows** (icone dei pulsanti, linee guida, riquadro di selezione).
-- **Nota**: il controllo C# segnala un errore in `CutPreview.cs` riga ~65 (`bar` già dichiarato in un ambito superiore, CS0136): viene dalla modifica dei colori dei tagli fatta in parallelo, non da questa.
+## Skin editor: snapping, multiple selection, align and distribute (24 Dec)
+- **Request**: in the composition preview (where body and buttons are moved) a help to align them, the ability to move several elements together, align/distribute buttons and larger keyboard steps.
+- **Snapping with guide lines**: sides and centres of the dragged group snap to those of the fixed elements (head, body, unselected buttons) within 6 on-screen px (constant distance at any zoom); pink lines where they coincide. Alt = no snapping, "Snap" checkbox = off.
+- **Multiple selection**: Ctrl/Shift+click, Shift+drag on the background (box: selects what is entirely inside; Ctrl = add), Ctrl+A, Esc. They are dragged and moved with the arrows all together.
+- **Align** (left, vertical centre, right, top, horizontal centre, bottom) and **distribute** (horizontal, vertical: first and last stay put, equal gaps) with 8 icon buttons above the preview; active with at least 2 (distribute 3) selected elements.
+- **Keyboard**: arrows 1 px, Shift 10, **Ctrl+Shift 50** in the composition preview and in the body cuts preview (CutPreview); in numeric fields Ctrl+Shift+arrow = ×100 (Shift = ×10).
+- **Model**: buttons are positioned relative to the body, so moving the body moves them with it; with body and buttons both selected the body takes the whole shift and the buttons keep only the difference (`ApplyDeltas`). All moves are on-screen and go through the same conversions as before (`Move`, `ToLogical`), so they hold in all 4 directions. One json write per operation (`Commit`); a click without moving no longer rewrites the body.
+- Code: `ComposePreview` rewritten in the selection/drag/keyboard parts (`AttachDrag`, `SnapDelta`, `ShowGuides`, `DoAlign`, `DoDistribute`, marquee); `CutPreview` and `SkinEditorWindow.Nudge` only for the Ctrl+Shift step. Compiles in the C# check (no errors in my files), **to be tested on Windows** (button icons, guide lines, selection box).
+- **Note**: the C# check reports an error in `CutPreview.cs` line ~65 (`bar` already declared in an outer scope, CS0136): it comes from the cut-colour change made in parallel, not from this one.
 
-## Editor skin: colori del grafico dei tagli del corpo (24/12)
-- **Richiesta**: nel grafico dei tagli del corpo lo stesso colore non doveva essere usato per due elementi di una «coppia» (parte iniziale/ripetizione, ripetizione/coda).
-- **Ora**: i tagli della ripetizione (`tileFrom`, `tileTo`) sono verdi con il triangolino **sopra**; `capLeft` (oro) e inizio coda (`capRight`, magenta) hanno il triangolino **sotto**. Con i tagli collegati restano le due linee verdi con triangolino sopra. Colori e forma si aggiornano quando si attiva/disattiva «Collega i tagli».
-- Codice: `CutPreview` (`Green`, `ColorOf`, `UpdateVisuals`). Compilazione C# da verificare, **da provare su Windows**.
+## Skin editor: colours of the body cuts chart (24 Dec)
+- **Request**: in the body cuts chart the same colour must not be used for two elements of a "pair" (start part/repeat, repeat/tail).
+- **Now**: the repeat cuts (`tileFrom`, `tileTo`) are green with the small triangle **above**; `capLeft` (gold) and tail start (`capRight`, magenta) have the small triangle **below**. With linked cuts the two green lines with the triangle above remain. Colours and shape update when "Link the cuts" is toggled.
+- Code: `CutPreview` (`Green`, `ColorOf`, `UpdateVisuals`). C# compilation to be verified, **to be tested on Windows**.
 
-## Pet: maniglia per allungare/accorciare il corpo (24/12)
-- **Decisione**: niente tamagotchi; il Pet serve a provare a mano le estensioni del corpo (tagli e ripetizioni).
-- **Pet senza immagine propria** (`pet*.png` assenti): ora mostra il corpo vero (coda sx + tratto ripetuto a specchio + coda dx) alla lunghezza scelta, non più l'immagine intera fissa. Con `pet*.png` il comportamento resta quello 1:1 senza maniglia.
-- **Maniglia**: al passaggio del mouse sul Pet, oltre la fine del corpo (lato coda) compare una maniglia; trascinandola il corpo si allunga o si accorcia, in tutte le direzioni (a sinistra/alto la finestra cresce dalla parte opposta alla testa). Limiti: minimo = solo le due code, massimo = fino al bordo del monitor.
-- **Hover** (corretto): i pixel del tutto trasparenti di una finestra a strati lasciano passare il mouse (quindi il «vuoto» sotto i piedi faceva scattare l'uscita). Ora tutta la finestra del Pet e la zona della maniglia hanno uno sfondo quasi invisibile (alpha 1), così non c'è più alcun vuoto. La maniglia è **sovrapposta all'interno del corpo**, appena dentro il fondo visibile (si misura la parte trasparente in fondo alla coda, `TrailingGap`), sopra i piedi: la finestra non si allarga più.
-- **Memoria**: la lunghezza è salvata in `launchers[].petLength` (DIP, 0 = lunghezza naturale dell'immagine del corpo) e riletta a ogni apertura.
-- Codice: `BarWindow` (`PetHandle`, `SetupPetHandle`, `ComputePetLayout`, `PetRawMax`), `LauncherModel.PetLength`. Compila nel controllo C# (0 errori nei file toccati), **da provare su Windows**.
+## Pet: handle to lengthen/shorten the body (24 Dec)
+- **Decision**: no tamagotchi; the Pet is for trying body extensions (cuts and repeats) by hand.
+- **Pet without its own image** (`pet*.png` absent): it now shows the real body (left tail + mirrored repeated stretch + right tail) at the chosen length, no longer the fixed whole image. With `pet*.png` the behaviour stays the 1:1 one without a handle.
+- **Handle**: when the mouse passes over the Pet, beyond the end of the body (tail side) a handle appears; dragging it lengthens or shortens the body, in all directions (for left/up the window grows on the side opposite the head). Limits: minimum = only the two tails, maximum = up to the monitor edge.
+- **Hover** (fixed): fully transparent pixels of a layered window let the mouse through (so the "empty" under the feet triggered the exit). Now the whole Pet window and the handle zone have a nearly invisible background (alpha 1), so there is no empty space left. The handle is **overlaid inside the body**, just inside the visible bottom (the transparent part at the end of the tail is measured, `TrailingGap`), above the feet: the window no longer widens.
+- **Memory**: the length is saved in `launchers[].petLength` (DIP, 0 = natural length of the body image) and re-read at every opening.
+- Code: `BarWindow` (`PetHandle`, `SetupPetHandle`, `ComputePetLayout`, `PetRawMax`), `LauncherModel.PetLength`. Compiles in the C# check (0 errors in the touched files), **to be tested on Windows**.
 
-## Editor skin: avviso sulle modifiche non salvate (23/12, sera)
-- **Richiesta**: se nell'editor hai modificato una skin, prima di cambiare skin, chiudere l'editor o uscire dall'applicazione deve comparire un avviso con la scelta se salvare.
-- **Dialogo** (`ConfirmDialog.Choose`, testi in `Loc`: `ed.dirty`, `ed.saveBtn`, `ed.dontSave`, italiano e inglese): **Salva** (scrive lo skin.json come «Salva su skin.json»; se il salvataggio non riesce o viene annullato si resta nell'editor), **Non salvare** (le modifiche vengono scartate e tutti i launcher tornano alla skin su disco), **Annulla** (non si fa nulla: la combo torna sulla skin in modifica, la finestra resta aperta, l'uscita dall'app è annullata).
-- **Flag**: `SkinEditorWindow._baseline` è il json come all'ultimo caricamento o salvataggio; `IsDirty` confronta il json in modifica con quello. Quindi «Annulla modifiche», «⟳» e il salvataggio lo azzerano da soli e riportare a mano un valore com'era non conta come modifica. Dopo «⟳» i file svuotati perché non più presenti contano come modifica non salvata. Un nome ancora nel campo viene prima applicato (`CommitName`).
-- **Punti di uscita gestiti**: cambio skin nella combo; chiusura della finestra (✕, Alt+F4: `OnClosing`); «Esci» dal menu della tray e dal menu dell'icona (`AppController.Exit` → `SkinEditorWindow.ConfirmClose`); spegnimento/disconnessione di Windows (`App.SessionEnding`, annulla lo spegnimento se scegli Annulla). Ctrl+Maiusc+E con l'editor già aperto lo porta solo in primo piano, non perde nulla. Non esiste un riavvio interno dell'app.
-- Compila nel controllo C# (0 errori), **da provare su Windows**.
+## Skin editor: unsaved changes warning (23 Dec, evening)
+- **Request**: if you changed a skin in the editor, before switching skin, closing the editor or quitting the application a warning must appear asking whether to save.
+- **Dialog** (`ConfirmDialog.Choose`, texts in `Loc`: `ed.dirty`, `ed.saveBtn`, `ed.dontSave`, Italian and English): **Save** (writes the skin.json like "Save to skin.json"; if saving fails or is cancelled you stay in the editor), **Don't save** (changes are discarded and all launchers go back to the skin on disk), **Cancel** (nothing happens: the combo returns to the skin being edited, the window stays open, quitting the app is cancelled).
+- **Flag**: `SkinEditorWindow._baseline` is the json as of the last load or save; `IsDirty` compares the json being edited against it. So "Undo changes", "⟳" and saving reset it by themselves, and putting a value back by hand does not count as a change. After "⟳" files emptied because they are no longer present count as an unsaved change. A name still in the field is applied first (`CommitName`).
+- **Exit points handled**: skin change in the combo; window close (✕, Alt+F4: `OnClosing`); "Exit" from the tray menu and from the icon menu (`AppController.Exit` → `SkinEditorWindow.ConfirmClose`); Windows shutdown/logoff (`App.SessionEnding`, cancels the shutdown if you pick Cancel). Ctrl+Shift+E with the editor already open only brings it to the front, nothing is lost. There is no internal restart of the app.
+- Compiles in the C# check (0 errors), **to be tested on Windows**.
 
-## Selezione multipla delle teste (23/12)
-- **Richiesta**: muovere insieme più launcher e aprirli/chiuderli con un solo clic. Il rettangolo di selezione del desktop è di Esplora risorse e seleziona solo le sue icone: una finestra di un'altra app non può essere selezionata così, quindi la selezione è propria di Meowly.
-- **Ctrl+clic su una testa** la aggiunge/toglie dalla selezione (contorno colore Accent, `AnchorWindow.SetSelected`). Trascinare una testa selezionata muove tutte le selezionate, ognuna tenuta dentro il desktop e salvata al rilascio (`AnchorWindow.MoveNoSave`). Un clic su una selezionata apre tutte (o chiude tutte se quella cliccata è aperta), senza chiudere le altre barre. Un clic su una testa non selezionata azzera la selezione.
-- Codice: `AppController.Selected`, `ToggleSelect`, `ClearSelection`, `ToggleSelectedBars`; `AnchorWindow.OnDown/OnMove/OnUp`. Eliminando un launcher esce dalla selezione. La selezione non si salva (resta solo finché l'app è aperta).
-- Compila nel controllo C# (0 errori), **da provare su Windows**.
+## Multiple selection of heads (23 Dec)
+- **Request**: move several launchers together and open/close them with a single click. The desktop selection rectangle belongs to Explorer and only selects its own icons: a window of another app cannot be selected that way, so the selection is Meowly's own.
+- **Ctrl+click on a head** adds/removes it from the selection (outline in Accent colour, `AnchorWindow.SetSelected`). Dragging a selected head moves all the selected ones, each kept inside the desktop and saved on release (`AnchorWindow.MoveNoSave`). A click on a selected one opens all (or closes all if the clicked one is open), without closing the other bars. A click on an unselected head clears the selection.
+- Code: `AppController.Selected`, `ToggleSelect`, `ClearSelection`, `ToggleSelectedBars`; `AnchorWindow.OnDown/OnMove/OnUp`. Deleting a launcher removes it from the selection. The selection is not saved (it lasts only while the app is open).
+- Compiles in the C# check (0 errors), **to be tested on Windows**.
 
-## Teste spostate all'avvio, seconda parte: tolleranza e limiti ai bordi (23/12, sera)
-- Dopo la prima correzione restava spostata l'ultima testa (Matty): era a ~1472 px, 16 px dentro la testa precedente (le immagini hanno margini trasparenti, il corpo visibile non si toccava) e la regola la spostava di 152 px. `PlaceAvoiding` ora considera una sovrapposizione solo se il **centro** della testa (metà larghezza e altezza al centro) cade dentro un'altra testa; prima bastavano 6 px di bordo.
-- `Clamp` (limite dell'icona all'area di lavoro) misura anch'esso la testa e non la finestra: vicino al bordo destro non scatta più 22 px prima.
-- Da provare su Windows; non compilato.
+## Heads moved at startup, part two: tolerance and edge limits (23 Dec, evening)
+- After the first fix the last head (Matty) was still being moved: it was at ~1472 px, 16 px inside the previous head (the images have transparent margins, the visible body did not touch) and the rule moved it by 152 px. `PlaceAvoiding` now counts an overlap only if the **centre** of the head (half width and height at the centre) falls inside another head; before, 6 px of border were enough.
+- `Clamp` (icon limit to the work area) also measures the head and not the window: near the right edge it no longer kicks in 22 px early.
+- To be tested on Windows; not compiled.
 
-## Teste spostate all'avvio: l'anti-sovrapposizione misura la testa (23/12, sera)
-- **Causa** (dal log e da config.json): Windows impone alla finestra dell'icona una larghezza minima (166 px a zoom 125%, la testa ne ha 144). `AnchorWindow.PlaceAvoiding` misurava la finestra, quindi due teste affiancate ma non sovrapposte (distanza tra 144 e 166 px) risultavano «sovrapposte» e all'avvio la seconda veniva spostata a destra di larghezza+8, a cascata sulle altre (distanze finali ~325 px, la quarta anche su un'altra finestra). Il config.json non accumulava nulla: era la regola a spostarle a ogni avvio.
-- **Correzione**: `PlaceAvoiding` usa ora la dimensione della testa (`_img` × DPI), non quella della finestra. Teste che si toccano senza coprirsi restano dove sono. Resta la regola per le teste davvero sovrapposte. Il valore di 175 px indicato prima non vale più: basta non coprirsi (a 125%: 144 px).
-- Da provare su Windows; compila nel controllo C# non eseguito (modifica di poche righe, tipi invariati).
+## Heads moved at startup: the anti-overlap measures the head (23 Dec, evening)
+- **Cause** (from the log and config.json): Windows imposes a minimum width on the icon window (166 px at 125% zoom, the head is 144). `AnchorWindow.PlaceAvoiding` measured the window, so two heads side by side but not overlapping (distance between 144 and 166 px) counted as "overlapping" and at startup the second one was moved right by width+8, cascading onto the others (final distances ~325 px, the fourth even onto another window). config.json did not accumulate anything: it was the rule moving them at every startup.
+- **Fix**: `PlaceAvoiding` now uses the head size (`_img` × DPI), not the window size. Heads that touch without covering each other stay where they are. The rule remains for heads that truly overlap. The 175 px value given earlier no longer applies: it is enough not to cover each other (at 125%: 144 px).
+- To be tested on Windows; the C# check was not run (change of a few lines, types unchanged).
 
-## Testa e corpo non coincidevano sullo schermo; log di diagnostica (23/12)
-- **Difetto corretto**: la finestra dell'icona (`AnchorWindow`) poteva essere più larga della testa (misurato: 166 px contro 144 a zoom 125%) e l'immagine, in `Stretch.Fill` senza allineamento, finiva centrata. La barra si posiziona rispetto all'angolo alto-sinistra della finestra, quindi il corpo risultava spostato di circa mezza differenza (11 px) rispetto alla testa, mentre l'anteprima dell'editor (testa a zero) era giusta. Ora `_img` ha `HorizontalAlignment = Left` e `VerticalAlignment = Top`. Provato da Alessandro: testa e corpo coincidono. Non so ancora perché la finestra sia più larga della testa (non incide più).
-- **Log di diagnostica**: se esiste il file `%TEMP%\meowly_debug.txt`, ogni posizionamento della barra (`BarWindow.Reposition` / `RepositionVertical`, funzione `DebugLog`) aggiunge una riga a `%TEMP%\meowly_bar.log`: verso, skin, scala, along/across, dimensioni, rettangolo della testa, posizione calcolata e reale della finestra, area di lavoro. Senza il file non fa nulla. Per spegnerlo basta cancellare `meowly_debug.txt`.
-- **Teste sovrapposte**: all'avvio e al cambio schermo `AppController.ArrangeLaunchers` → `AnchorWindow.PlaceAvoiding` sposta a destra (larghezza finestra + 8 px, qui 174) ogni testa che ne copre un'altra. Per non essere spostate le teste devono stare ad almeno circa 175 px una dall'altra (a zoom 125% con teste da 115 unità). Non è un accumulo: le posizioni salvate in config.json non cambiano da sole.
-- Non compilato nel controllo C#, provato su Windows solo per l'allineamento.
+## Head and body did not coincide on screen; diagnostic log (23 Dec)
+- **Defect fixed**: the icon window (`AnchorWindow`) could be wider than the head (measured: 166 px against 144 at 125% zoom) and the image, in `Stretch.Fill` with no alignment, ended up centred. The bar is positioned relative to the top-left corner of the window, so the body appeared shifted by about half the difference (11 px) relative to the head, while the editor preview (head at zero) was right. Now `_img` has `HorizontalAlignment = Left` and `VerticalAlignment = Top`. Tried by Alessandro: head and body coincide. I still do not know why the window is wider than the head (it no longer matters).
+- **Diagnostic log**: if the file `%TEMP%\meowly_debug.txt` exists, every bar positioning (`BarWindow.Reposition` / `RepositionVertical`, function `DebugLog`) appends a line to `%TEMP%\meowly_bar.log`: direction, skin, scale, along/across, sizes, head rectangle, computed and actual window position, work area. Without the file it does nothing. To turn it off just delete `meowly_debug.txt`.
+- **Overlapping heads**: at startup and on screen change `AppController.ArrangeLaunchers` → `AnchorWindow.PlaceAvoiding` moves right (window width + 8 px, here 174) every head that covers another. To avoid being moved, heads must be at least about 175 px apart (at 125% zoom with 115-unit heads). It is not an accumulation: the positions saved in config.json do not change by themselves.
+- Not compiled in the C# check, tried on Windows only for the alignment.
 
-## Categorie delle skin (23/12)
-- Nuovo campo opzionale `categories` nello skin.json: lista di tag, es. `"categories": ["Animals", "Cats"]` (max 8, 24 caratteri ciascuno, senza doppioni a prescindere dalle maiuscole). Aggiunto a tutte le skin incorporate (Meow: Animals, Cats; Capy: Animals; Corgy: Animals, Dogs; Tricy: Animals, Cats; Mukky: Animals; Mamu e Tatty: Test), da cambiare a piacere. Non è un campo dei versi (sta solo alla radice). `SkinDef.Categories`, `SkinService.CategoriesOf/AllCategories/InCategory/SetCategories/NormCategories`.
-- **Editor**: riga «Categorie» sotto il nome, a tag (`Ui.TagEditor`): × per toglierla, campo con menu delle categorie esistenti + Invio o «+» per aggiungerla. Si applica subito, si scrive su disco con «Salva su skin.json».
-- **Impostazioni → Launcher**: prima della combo «Aspetto» c'è la combo **«Categoria»** (Tutte + le categorie esistenti) che filtra le skin della combo sotto; se si cambia launcher e la sua skin non è nella categoria scelta si torna a «Tutte».
-- **Impostazioni → Skin**: la stessa combo sopra l'elenco; nel dettaglio le categorie della skin, modificabili per le skin **importate** (salvate nel loro skin.json); per le incorporate sono in sola lettura (si cambiano dall'editor).
-- Compila nel controllo C# (0 errori), **non provato su Windows**.
+## Skin categories (23 Dec)
+- New optional field `categories` in skin.json: list of tags, e.g. `"categories": ["Animals", "Cats"]` (max 8, 24 characters each, no duplicates regardless of case). Added to all built-in skins (Meow: Animals, Cats; Capy: Animals; Corgy: Animals, Dogs; Tricy: Animals, Cats; Mukky: Animals; Mamu and Tatty: Test), to be changed as you like. It is not a per-direction field (root only). `SkinDef.Categories`, `SkinService.CategoriesOf/AllCategories/InCategory/SetCategories/NormCategories`.
+- **Editor**: a "Categories" row under the name, tag-style (`Ui.TagEditor`): × to remove one, field with a menu of existing categories + Enter or "+" to add one. It applies immediately, and is written to disk with "Save to skin.json".
+- **Settings → Launcher**: before the "Look" combo there is the **"Category"** combo (All + the existing categories) that filters the skins in the combo below; if you switch launcher and its skin is not in the chosen category it returns to "All".
+- **Settings → Skin**: the same combo above the list; in the detail the skin's categories, editable for **imported** skins (saved in their skin.json); for built-in ones they are read-only (change them from the editor).
+- Compiles in the C# check (0 errors), **not tried on Windows**.
 
-## Cartelle: scala di testo e spazi; rimossa `folders.itemHeight` (23/12)
-- Nuove chiavi `folders.textScale` (font, larghezza massima del nome, spazio icona-nome) e `folders.spaceScale` (spazio tra colonne e righe, spessore e margine delle linee di separazione nelle cartelle): moltiplicatori, predefinito 1 (skin esistenti identiche), 0,05–5; a 1 spariscono dallo skin.json. Le icone seguono l'altezza della riga, quindi tutto resta proporzionale e senza sovrapposizioni. `body.scale` non le cambia (restano separate).
-- Editor, scheda Cartelle: due cursori con numero, «Scala degli spazi e delle linee» e «Scala del testo». Nei blocchi dei versi, a 1 il valore resta scritto (altrimenti non si potrebbe sovrascrivere un base diverso da 1). Codice: `SkinFolders.TextScale/SpaceScale`, `BarWindow.BuildFolders`, `SkinEditorWindow.CartelleTab`.
-- **Rimossa del tutto `folders.itemHeight`** (`SkinFolders.ItemHeight`, clamp in `Normalize`, limiti dell'editor): era l'altezza riga (0 = automatica) del vecchio layout a una colonna delle cartelle in verticale, tolto il 23/12 perché le cartelle sono solo orizzontali. Verificato che nessuno `skin.json` la usa; se comparisse in uno, viene ignorata.
-- Compila nel controllo C# (0 errori nei file toccati), **non provato su Windows**.
+## Folders: text and space scale; removed `folders.itemHeight` (23 Dec)
+- New keys `folders.textScale` (font, maximum name width, icon-name gap) and `folders.spaceScale` (gap between columns and rows, thickness and margin of the separator lines in folders): multipliers, default 1 (existing skins identical), 0.05–5; at 1 they disappear from skin.json. Icons follow the row height, so everything stays proportional and without overlaps. `body.scale` does not change them (they stay separate).
+- Editor, Folders tab: two sliders with a number, "Scale of spaces and lines" and "Text scale". In the direction blocks, at 1 the value stays written (otherwise a base value other than 1 could not be overridden). Code: `SkinFolders.TextScale/SpaceScale`, `BarWindow.BuildFolders`, `SkinEditorWindow.CartelleTab`.
+- **`folders.itemHeight` removed entirely** (`SkinFolders.ItemHeight`, clamp in `Normalize`, editor limits): it was the row height (0 = automatic) of the old one-column folders layout in vertical, removed on 23 Dec because folders are horizontal only. Verified that no `skin.json` uses it; if it appeared in one, it is ignored.
+- Compiles in the C# check (0 errors in the touched files), **not tried on Windows**.
 
-## Editor: titolo «Anteprima» e bordino sul verso (23/12)
-- La colonna di destra ha il titoletto **«Anteprima»** sopra la composizione testa+corpo. In cima alla colonna di sinistra il verso scelto è dentro un bordino leggero squadrato. Compila (C#), non provato su Windows.
+## Editor: "Preview" title and border on the direction (23 Dec)
+- The right column has the small title **"Preview"** above the head+body composition. At the top of the left column the chosen direction sits inside a light square border. Compiles (C#), not tried on Windows.
 
-## Editor, scheda Corpo: tagli nella colonna centrale, maniglie (23/12)
-- L'anteprima dei tagli (`CutPreview`) passa dalla colonna di destra alla **colonna centrale**, in cima alla scheda Corpo; a destra resta sempre l'anteprima di composizione (`ComposePreview`), in tutte le schede. L'istanza si stacca dalla pagina vecchia a ogni ricostruzione (`CorpoTab`) e, dopo un salvataggio dei tagli, riprende il fuoco per le frecce (`FocusAgain`). La rotella, se l'anteprima non ha nulla da scorrere, passa alla pagina.
-- Le linee hanno una **maniglia triangolare fuori dall'immagine** (margine di 14 px sopra e sotto): ▼ in alto per le due verdi (`capLeft`, `tileTo`), ▲ in basso per gialla (`tileFrom`) e magenta (coda); la selezionata ha il bordo bianco. Sotto il grafico, al centro e in piccolo, il nome e il valore della linea scelta; il log sotto resta.
-- Compila nel controllo C# (0 errori), **non provato su Windows**.
+## Editor, Body tab: cuts in the centre column, handles (23 Dec)
+- The cuts preview (`CutPreview`) moves from the right column to the **centre column**, at the top of the Body tab; on the right the composition preview (`ComposePreview`) always stays, in all tabs. The instance detaches from the old page at every rebuild (`CorpoTab`) and, after saving the cuts, takes focus back for the arrows (`FocusAgain`). The wheel, if the preview has nothing to scroll, passes to the page.
+- The lines have a **triangular handle outside the image** (14 px margin above and below): ▼ at the top for the two green ones (`capLeft`, `tileTo`), ▲ at the bottom for yellow (`tileFrom`) and magenta (tail); the selected one has a white border. Below the chart, centred and small, the name and value of the chosen line; the log below stays.
+- Compiles in the C# check (0 errors), **not tried on Windows**.
 
-## Ctrl+Maiusc+E sull'icona e anteprima reale nell'editor (23/12)
-- **Ctrl+Maiusc+E con il mouse sull'icona di un launcher** apre le Impostazioni su quel launcher e subito l'editor delle skin (e la prima volta sblocca il Pet). La scorciatoia globale (`RegisterHotKey`, `AnchorWindow`) si registra solo mentre il mouse è sull'icona, quindi non serve il focus e non occupa mai la combinazione. Dentro le Impostazioni il tasto funziona come prima. `AppController.ShowEditor`, `SettingsWindow.OpenEditor`. **Da provare su Windows** (altra app che usa la stessa combinazione; più monitor).
-- Editor, scheda Testa: sotto le scale un'unica anteprima **a grandezza naturale con testa e corpo nelle loro posizioni reciproche reali** (stesse formule della barra, per tutti e quattro i versi), scorrevole di lato; sotto, il righello da 300 pixel veri con una nota breve.
+## Ctrl+Shift+E on the icon and real preview in the editor (23 Dec)
+- **Ctrl+Shift+E with the mouse over a launcher's icon** opens Settings on that launcher and immediately the skin editor (and the first time unlocks the Pet). The global shortcut (`RegisterHotKey`, `AnchorWindow`) is registered only while the mouse is over the icon, so it needs no focus and never occupies the combination. Inside Settings the key works as before. `AppController.ShowEditor`, `SettingsWindow.OpenEditor`. **To be tested on Windows** (another app using the same combination; multiple monitors).
+- Editor, Head tab: below the scales a single **full-size preview with head and body in their real mutual positions** (same formulas as the bar, for all four directions), scrollable sideways; below, the 300-real-pixel ruler with a short note.
 
-## Scala del corpo, `body.scale` (23/12)
-- Nuova chiave `body.scale` (moltiplicatore, predefinito 1, 0,05–5): `Skin.BodyK = scale × body.scale` è l'unità per pixel di tutto ciò che si misura sul corpo: altezza e larghezza, tagli (code e tratto ripetuto), margini del contenuto (`body.content.*`), distanze dalla testa (`offsetX/Y`, `along`, `across`), spazio extra del contenuto dalla parte della testa (`paddingLeft`) e **posizioni** X/Y di frecce, «+», ricerca e X. Le icone seguono da sole (percentuale dell'altezza utile del corpo).
-- **Restano 1:1**: le dimensioni di frecce, «+», campo di ricerca e X, i margini interni del campo di ricerca, i testi, `files.padding`, gli spazi e i caratteri delle cartelle (valori in unità).
-- Le distanze del corpo sono ora in **pixel del corpo** (con tutto a 1 nulla cambia); ridimensionando la testa il corpo non si sposta.
-- Editor, scheda Testa: tre cursori con numero (Scala, Scala della testa, Scala del corpo); a 1 la chiave sparisce dal json. L'anteprima di composizione lavora in pixel del corpo: testa e pulsanti vengono adattati (`ComposePreview.Pose.BodyScale`).
-- Compila nel controllo C# (0 errori), **non provato su Windows**.
+## Body scale, `body.scale` (23 Dec)
+- New key `body.scale` (multiplier, default 1, 0.05–5): `Skin.BodyK = scale × body.scale` is the per-pixel unit of everything measured on the body: height and width, cuts (tails and repeated stretch), content margins (`body.content.*`), distances from the head (`offsetX/Y`, `along`, `across`), extra content space on the head side (`paddingLeft`) and the X/Y **positions** of arrows, "+", search and X. Icons follow on their own (percentage of the body's useful height).
+- **Stay 1:1**: the sizes of arrows, "+", search field and X, the search field's inner margins, texts, `files.padding`, folder gaps and characters (values in units).
+- Body distances are now in **body pixels** (with everything at 1 nothing changes); resizing the head does not move the body.
+- Editor, Head tab: three sliders with a number (Scale, Head scale, Body scale); at 1 the key disappears from the json. The composition preview works in body pixels: head and buttons are adapted (`ComposePreview.Pose.BodyScale`).
+- Compiles in the C# check (0 errors), **not tried on Windows**.
 
-## Scala della sola testa (23/12)
-- Nuova chiave `head.scale` in `skin.json` (moltiplicatore, predefinito 1, ammesso 0,05–5): la dimensione della testa è `pixel × scale × head.scale`. Corpo, frecce, «+», ricerca e tutte le distanze restano come prima (servono quando l'immagine della testa è più grande o più piccola del solito).
-- Le distanze del corpo (`offsetX/Y`, `along`, `across`) restano in unità della skin, non in pixel della testa: cambiando `head.scale` la testa si ridimensiona dal suo angolo alto-sinistro e il corpo non si sposta; se serve si ritocca trascinando il corpo.
-- Editor, scheda Testa: cursore «Scala della testa» sotto «Scala» (0,05–5). L'anteprima di composizione la rispecchia a ogni modifica (`ComposePreview.Pose.HeadScale`); anche il «misura reale» usa `Skin.HeadW/H`.
-- Compila nel controllo C# (0 errori), **non provato su Windows**.
+## Head-only scale (23 Dec)
+- New key `head.scale` in `skin.json` (multiplier, default 1, allowed 0.05–5): the head size is `pixels × scale × head.scale`. Body, arrows, "+", search and all distances stay as before (useful when the head image is bigger or smaller than usual).
+- Body distances (`offsetX/Y`, `along`, `across`) stay in skin units, not in head pixels: changing `head.scale` resizes the head from its top-left corner and the body does not move; if needed, adjust by dragging the body.
+- Editor, Head tab: "Head scale" slider below "Scale" (0.05–5). The composition preview mirrors it at every change (`ComposePreview.Pose.HeadScale`); the "real size" ruler also uses `Skin.HeadW/H`.
+- Compiles in the C# check (0 errors), **not tried on Windows**.
 
-## Launcher «Pet» (23/12)
-- Terzo tipo di launcher, **nascosto**: compare nella scelta del tipo di «Nuovo…» solo dopo aver premuto **Ctrl+Maiusc+E** nelle Impostazioni (come l'editor; un avviso conferma lo sblocco la prima volta; chiave `general.petUnlocked` nel config, inclusa nel backup). Idea e decisioni: [PET.md](PET.md).
-- Il Pet non ha icone, pulsanti, ricerca né scorrimento e non accetta file: si apre e si chiude (stessa animazione di larghezza) mostrando un'immagine **1:1**. Tutte le direzioni come i launcher di file (destra/sinistra; verticale giù/su).
-- Config: `type: "pet"` (versione 3 invariata; `items` sempre vuoto; una versione vecchia lo leggerebbe come `files`).
-- Skin: blocco opzionale `pet` (`file`, `drawn`) in `skin.json` e nei blocchi `left`/`down`/`up` (un `pet.png` per verso, come il corpo). **Senza immagine** (oggi, nessuna skin le ha) si usa il **corpo intero così com'è**, con le distanze dalla testa già nella skin. `SkinService`: `SkinPet`, `Skin.PetImage`.
-- Codice: `BarWindow` ha una modalità Pet (`Pet`, `ComputePetLayout`, `ComposePet`: niente striscia, frecce, «+», ricerca, drop). Impostazioni: per il Pet niente ricerca/icone/elementi (nota al posto della colonna); orientamento libero.
-- Compila nel controllo C# (0 errori), **non provato su Windows**.
+## "Pet" launcher (23 Dec)
+- Third launcher type, **hidden**: it shows up in the type choice of "New…" only after pressing **Ctrl+Shift+E** in Settings (like the editor; a notice confirms the unlock the first time; key `general.petUnlocked` in the config, included in the backup). Idea and decisions: [PET.md](PET.md).
+- The Pet has no icons, buttons, search or scrolling and accepts no files: it opens and closes (same width animation) showing a **1:1** image. All directions like files launchers (right/left; vertical down/up).
+- Config: `type: "pet"` (version 3 unchanged; `items` always empty; an old version would read it as `files`).
+- Skin: optional `pet` block (`file`, `drawn`) in `skin.json` and in the `left`/`down`/`up` blocks (one `pet.png` per direction, like the body). **Without an image** (today, no skin has one) the **whole body as-is** is used, with the distances from the head already in the skin. `SkinService`: `SkinPet`, `Skin.PetImage`.
+- Code: `BarWindow` has a Pet mode (`Pet`, `ComputePetLayout`, `ComposePet`: no strip, arrows, "+", search, drop). Settings: for the Pet no search/icons/items (a note in place of the column); orientation free.
+- Compiles in the C# check (0 errors), **not tried on Windows**.
 
-## Sviluppo: la skin modificata nell'editor si vedeva ancora vecchia dopo il riavvio (23/12)
-- Causa: `SkinService.ReadEmbedded` leggeva sempre lo `skin.json` dalle risorse compilate (`Meowly.g.resources`), mentre l'editor salva in `assets/skin/<nome>/skin.json`, fuori dal progetto. Con `run.cmd` (`dotnet run`) la build incrementale non sempre rigenera la risorsa quando cambia solo un file collegato da fuori cartella, e quindi l'app ripartiva con il json vecchio.
-- Correzione: se l'eseguibile gira dentro il repository (risalendo dalla cartella dell'exe si trova `assets/skin/<id>/skin.json` con accanto `Meowly.sln`) lo `skin.json` su disco ha la precedenza su quello incorporato (`SkinService.FindDevSkinFile`; json illeggibile: si ripiega sull'incorporato). Le installazioni normali non hanno `Meowly.sln` e usano solo le skin incorporate. Le immagini restano quelle incorporate (non cambiano con l'editor).
-- Compilazione C# non verificata in questa sessione, **non provato su Windows**.
+## Development: the skin edited in the editor still looked old after restart (23 Dec)
+- Cause: `SkinService.ReadEmbedded` always read `skin.json` from the compiled resources (`Meowly.g.resources`), while the editor saves to `assets/skin/<name>/skin.json`, outside the project. With `run.cmd` (`dotnet run`) the incremental build does not always regenerate the resource when only a file linked from outside the folder changes, so the app restarted with the old json.
+- Fix: if the executable runs inside the repository (climbing up from the exe folder you find `assets/skin/<id>/skin.json` with `Meowly.sln` beside it) the `skin.json` on disk takes precedence over the embedded one (`SkinService.FindDevSkinFile`; unreadable json: falls back to the embedded one). Normal installs have no `Meowly.sln` and only use the embedded skins. Images stay the embedded ones (they do not change with the editor).
+- C# compilation not verified in this session, **not tried on Windows**.
 
-## Cartelle solo orizzontali; tipo del launcher fisso (23/12)
-- Decisione di Alessandro: i launcher di **cartelle** si aprono solo in orizzontale; il verticale resta per i launcher di **file**.
-- Impostazioni → Launcher: il combo Orientamento è disabilitato (su «Orizzontale») per le cartelle, con un suggerimento localizzato (it/en, chiave `set.orientFoldersNote`). I launcher di cartelle già salvati come verticali tornano orizzontali al caricamento (`ConfigService`); `LauncherHost.IsVertical` e `BarWindow._vert` ignorano il verticale per le cartelle.
-- Rimosso `BarWindow.BuildFoldersVertical` (layout a una colonna) e, dall'editor skin, il controllo «spazio per i nomi in verticale» e il campo «Solo verticale: altezza riga». **Nessuna chiave di skin.json è stata tolta**: `folders.itemHeight` resta nel modello (ignorata) e nei file; da decidere se toglierla.
-- Verificato nel codice: il tipo del launcher si imposta solo alla creazione e non c'è modo di cambiarlo (Impostazioni, import, backup). Detto esplicitamente in guida utente (it/en) e ARCHITETTURA.
-- Documenti aggiornati: GUIDA_UTENTE (it/en), SKINS, ARCHITETTURA, STATO, TODO. Controllato solo con la compilazione C#; **non provato su Windows**.
+## Folders horizontal only; launcher type fixed (23 Dec)
+- Alessandro's decision: **folders** launchers open only horizontally; vertical stays for **files** launchers.
+- Settings → Launcher: the Orientation combo is disabled (on "Horizontal") for folders, with a localised hint (it/en, key `set.orientFoldersNote`). Folders launchers already saved as vertical go back to horizontal on load (`ConfigService`); `LauncherHost.IsVertical` and `BarWindow._vert` ignore vertical for folders.
+- Removed `BarWindow.BuildFoldersVertical` (one-column layout) and, from the skin editor, the "space for names in vertical" control and the "Vertical only: row height" field. **No skin.json key was removed**: `folders.itemHeight` stays in the model (ignored) and in the files; to be decided whether to remove it.
+- Verified in the code: the launcher type is set only at creation and there is no way to change it (Settings, import, backup). Stated explicitly in the user guide (it/en) and ARCHITETTURA.
+- Documents updated: GUIDA_UTENTE (it/en), SKINS, ARCHITETTURA, STATO, TODO. Checked only with C# compilation; **not tried on Windows**.
 
-## X della ricerca sempre visibile (23/12)
-- La X compariva solo con del testo nel campo; a campo vuoto (come negli screenshot) non si vedeva, mentre nell'editor è sempre disegnata. Ora con la ricerca attiva la X è sempre visibile (`BarWindow.UpdateSearchVisibility` e `TextChanged`); a campo vuoto il clic dà solo il fuoco al campo. Aggiunto anche `Panel.ZIndex` alla X per sicurezza. Posizione e dimensioni invece erano corrette (stesse formule del campo, dentro l'overlay non ritagliato). Compilazione non verificata qui; non provato su Windows.
+## Search X always visible (23 Dec)
+- The X appeared only with text in the field; with an empty field (as in the screenshots) it was not visible, while in the editor it is always drawn. Now with search active the X is always visible (`BarWindow.UpdateSearchVisibility` and `TextChanged`); with an empty field a click only gives focus to the field. `Panel.ZIndex` also added to the X for safety. Position and sizes, on the other hand, were correct (same formulas as the field, inside the unclipped overlay). Compilation not verified here; not tried on Windows.
 
-## Ricerca nelle skin Corgy, Capy, Tricy, Mukky (23/12)
-- Queste quattro skin non avevano il blocco `search` nello `skin.json`: senza immagine del campo la skin non ha la ricerca, quindi campo e X non comparivano. Aggiunto il blocco `search` (campo, X, `fontSize`, `paddingLeft`, `paddingRight`) e i blocchi `search` di `left`, `down`, `up`, con i valori di Meow come punto di partenza; copiate nelle cartelle delle skin le 8 immagini segnaposto `[left_|down_|up_]search_field.png` / `search_clear.png` (una skin carica le immagini solo dalla propria cartella, non c'è ripiego su `default`). Nessun altro valore toccato. **x/y/padding e disegni sono di partenza: da ritoccare nell'editor per ogni skin.** Nel codice la X compare solo con testo nel campo (`BarWindow.TextChanged`/`UpdateSearchVisibility`); nessun codice C# cambiato. Non provato su Windows.
+## Search in the Corgy, Capy, Tricy, Mukky skins (23 Dec)
+- These four skins had no `search` block in `skin.json`: without a field image the skin has no search, so field and X did not appear. Added the `search` block (field, X, `fontSize`, `paddingLeft`, `paddingRight`) and the `search` blocks of `left`, `down`, `up`, with Meow's values as a starting point; the 8 placeholder images `[left_|down_|up_]search_field.png` / `search_clear.png` were copied into the skin folders (a skin loads images only from its own folder, there is no fallback to `default`). No other value touched. **x/y/padding and drawings are starting points: to be tuned in the editor for each skin.** In the code the X appears only with text in the field (`BarWindow.TextChanged`/`UpdateSearchVisibility`); no C# code changed. Not tried on Windows.
 
-## Copia ▾ tra versi: scostamenti del corpo convertiti (23/12)
-- Verifica della regola dello specchio: lo stesso numero dà lo stesso disegno speculare per `body.offsetX/offsetY` ↔ `offsetXLeft/offsetYLeft`, `content`, `paddingLeft`, pulsante «+», campo di ricerca e X (eccezioni volute: ordine delle frecce se il verso sinistro non ha le loro x/y, ordine di icone e colonne).
-- Difetto corretto: copiando dal verso sinistro verso un altro, `offsetXLeft/offsetYLeft` finivano nel verso di arrivo con un nome che lì non vale e `offsetX/offsetY` restavano 0. Ora `SkinEditorWindow.ConvertOffsets` converte il nome nella copia (da e verso il verso sinistro). Regola descritta in SKINS.md.
-- Controllato solo con la compilazione del codice C#; **non provato su Windows**.
+## Copy ▾ between directions: body offsets converted (23 Dec)
+- Check of the mirror rule: the same number gives the same mirrored drawing for `body.offsetX/offsetY` ↔ `offsetXLeft/offsetYLeft`, `content`, `paddingLeft`, the "+" button, search field and X (intended exceptions: order of arrows if the left direction has no x/y for them, order of icons and columns).
+- Defect fixed: copying from the left direction to another, `offsetXLeft/offsetYLeft` ended up in the destination direction under a name not valid there and `offsetX/offsetY` stayed 0. Now `SkinEditorWindow.ConvertOffsets` converts the name in the copy (from and to the left direction). Rule described in SKINS.md.
+- Checked only with C# code compilation; **not tried on Windows**.
 
-## Documentazione allineata e esito delle prove (22/12, notte)
-- Riletti e aggiornati README, docs/*, `docs/en/USER_GUIDE.md`, STATO e TODO. Guida italiana e inglese hanno le stesse sezioni e lo stesso contenuto; aggiunta a entrambe una riga in «Problemi comuni» sull'avviso «editore sconosciuto» (exe non ancora firmato con certificato di distribuzione).
-- ARCHITETTURA: SettingsWindow descritta con cinque schede (Launcher, Skin, Applicazione, Dati e backup, «?»); nuova sezione «Pubblicazione e firma dell'exe»; struttura aggiornata con `publish.cmd`, `tools/` e `docs/en/`. docs/README: nuova riga per compilare, pubblicare e firmare.
-- **Provato da Alessandro su Windows (ok):** scheda «?» e manuale, scheda Applicazione, notifiche dell'editor e «Problemi (n)», colonne della scheda Launcher, lampeggio della barra, Ctrl+Maiusc+E. **Ancora da provare:** firma dell'exe, campo Nome, Copia ▾ tra versi, import di skin. Le dizioni «non provato su Windows» nelle voci qui sotto sono quelle del momento in cui furono scritte.
-- Nessuna modifica al codice.
+## Documentation aligned and test results (22 Dec, night)
+- README, docs/*, `docs/en/USER_GUIDE.md`, STATO and TODO re-read and updated. The Italian and English guides have the same sections and the same content; a line was added to both under "Common problems" about the "unknown publisher" warning (exe not yet signed with a distribution certificate).
+- ARCHITETTURA: SettingsWindow described with five tabs (Launcher, Skin, Application, Data and backup, "?"); new "Publishing and signing the exe" section; structure updated with `publish.cmd`, `tools/` and `docs/en/`. docs/README: new row for building, publishing and signing.
+- **Tried by Alessandro on Windows (ok):** "?" tab and manual, Application tab, editor notifications and "Problems (n)", Launcher tab columns, bar blinking, Ctrl+Shift+E. **Still to be tested:** exe signing, Name field, Copy ▾ between directions, skin import. The "not tried on Windows" wordings in the entries below are those of the time they were written.
+- No code changes.
 
-## Opzione `sign` in publish.cmd (22/12)
-- `publish.cmd sign` (anche `publish.cmd small sign`, ordine libero) pubblica e poi firma `publish\Meowly.exe` con **signtool** (SHA256, `/d "Meowly"`), quindi lancia `signtool verify /pa`. Argomenti sconosciuti o pubblicazione fallita fermano lo script con un messaggio.
-- Il certificato si indica con l'**impronta (thumbprint)**: variabile d'ambiente `MEOWLY_SIGN_THUMBPRINT` oppure prima riga di `tools\sign.local.txt` (aggiunto a `.gitignore`). Marca temporale facoltativa con `MEOWLY_SIGN_TIMESTAMP` (es. `http://timestamp.digicert.com`, usa `/tr` + `/td SHA256`).
-- Se `signtool` non è nel PATH lo cerca in `Program Files (x86)\Windows Kits\10\bin\...\x64`; se non c'è, errore chiaro (installare il Windows SDK o usare il Developer Command Prompt). Messaggio chiaro anche se manca l'impronta. Nell'intestazione di `publish.cmd` ci sono i commenti per adattarlo a un certificato vero (file .pfx, Trusted Signing di Azure, token USB).
-- Nuovo `tools\make_dev_cert.ps1`: crea (o riusa) il certificato autofirmato `CN=Meowly Dev` in CurrentUser\My (RSA 3072, SHA256, 3 anni), stampa l'impronta; `-Save` la scrive in `tools\sign.local.txt`; `-Trust` (PowerShell come amministratore) lo importa in Radice attendibile ed Editori attendibili. Le istruzioni manuali (certmgr/certlm) sono nell'intestazione dello script.
-- Aggiornato il README (sezione «Signing the exe»). **Non provato su Windows** (né lo script né la firma).
+## `sign` option in publish.cmd (22 Dec)
+- `publish.cmd sign` (also `publish.cmd small sign`, any order) publishes and then signs `publish\Meowly.exe` with **signtool** (SHA256, `/d "Meowly"`), then runs `signtool verify /pa`. Unknown arguments or a failed publish stop the script with a message.
+- The certificate is given by its **thumbprint**: environment variable `MEOWLY_SIGN_THUMBPRINT` or the first line of `tools\sign.local.txt` (added to `.gitignore`). Optional timestamp with `MEOWLY_SIGN_TIMESTAMP` (e.g. `http://timestamp.digicert.com`, uses `/tr` + `/td SHA256`).
+- If `signtool` is not in the PATH it looks in `Program Files (x86)\Windows Kits\10\bin\...\x64`; if it is not there, a clear error (install the Windows SDK or use the Developer Command Prompt). Clear message also if the thumbprint is missing. The header of `publish.cmd` has comments for adapting it to a real certificate (.pfx file, Azure Trusted Signing, USB token).
+- New `tools\make_dev_cert.ps1`: creates (or reuses) the self-signed certificate `CN=Meowly Dev` in CurrentUser\My (RSA 3072, SHA256, 3 years), prints the thumbprint; `-Save` writes it to `tools\sign.local.txt`; `-Trust` (PowerShell as administrator) imports it into Trusted Root and Trusted Publishers. Manual instructions (certmgr/certlm) are in the script header.
+- README updated ("Signing the exe" section). **Not tried on Windows** (neither the script nor the signing).
 
-## Rimossa la cartella docs/specs (22/12)
-- Eliminata `docs/specs/` (specifiche iniziali e immagini di lavoro, non usate dal codice). Tolti i link da README e docs/README.
+## docs/specs folder removed (22 Dec)
+- Deleted `docs/specs/` (initial specifications and working images, not used by the code). Links removed from README and docs/README.
 
-## Rimossa la cartella docs/samples (22/12)
-- Eliminata `docs/samples/` (conteneva file di import con dati personali). Aggiornati i riferimenti in README, docs/README, ARCHITETTURA, GUIDA_UTENTE e USER_GUIDE. Se i file erano già committati restano nella storia di git.
+## docs/samples folder removed (22 Dec)
+- Deleted `docs/samples/` (it contained import files with personal data). References updated in README, docs/README, ARCHITETTURA, GUIDA_UTENTE and USER_GUIDE. If the files were already committed they remain in git history.
 
-## Scheda Generali → «Applicazione», tema sotto lingua (22/12)
-- La scheda **Generali** si chiama ora **Applicazione** / *Application* (contiene avvio, tray, scorrimento, divisori: impostazioni dell'app intera). In essa **Tema** sta di nuovo sotto **Lingua** (non più affiancati). Aggiornate le guide. Non provato su Windows.
+## General tab → "Application", theme under language (22 Dec)
+- The **General** tab is now called **Application** / *Application* (it holds startup, tray, scrolling, dividers: settings of the whole app). In it **Theme** is again under **Language** (no longer side by side). Guides updated. Not tried on Windows.
 
-## Scheda «?» e manuale utente nell'app (22/12)
-- **Impostazioni → Generali**: tolta la sezione Informazioni e il suo pulsante. Nuova ultima scheda **«?»** con il contenuto della vecchia finestra Informazioni (logo, versione, crediti, link) e, più in basso, il pulsante **«Leggi il manuale utente» / «Read the user manual»**. La voce «Informazioni su Meowly» del menu (tasto destro sulla testina e tray) apre ora la scheda «?». La finestra `AboutDialog` è stata sostituita da `AboutPanel`.
-- **Finestra del manuale** (`ManualWindow`): a sinistra l'**indice** (titoli di livello 1-3, un clic salta alla sezione; larghezza ricordata), a destra il testo. Disegnato da `MarkdownRenderer` (nuovo, nessuna dipendenza): titoli, paragrafi, elenchi (anche annidati), grassetto, corsivo, `codice`, blocchi di codice, citazioni, linea, tabelle semplici, link http(s) e interni (`#ancora`). I colori seguono il tema. Cambiando lingua con il manuale aperto si rilegge subito.
-- **Incorporato nell'exe** (`EmbeddedResource` in `Meowly.csproj`): `docs/GUIDA_UTENTE.md` → `Manual.it.md`, `docs/en/USER_GUIDE.md` → `Manual.en.md`. Si mostra la lingua dell'app; se mancasse la traduzione si vede l'italiano con un avviso. Per una nuova lingua: `docs/<lingua>/USER_GUIDE.md`, una riga nel csproj, il codice in `Loc.Languages`.
-- **Guida utente in inglese** (`docs/en/USER_GUIDE.md`, l'inglese è la lingua predefinita dell'app): traduzione completa della guida; l'editor skin non vi è descritto. La standby delle traduzioni riguarda solo l'editor e ciò che gli è collegato. README principale in inglese.
-- Compilazione C# verificata (0 errori); XAML/risorse e finestra **non provati su Windows**.
+## "?" tab and user manual in the app (22 Dec)
+- **Settings → General**: the About section and its button removed. New last tab **"?"** with the content of the old About window (logo, version, credits, links) and, further down, the **"Read the user manual"** button. The "About Meowly" menu entry (right-click on the head and tray) now opens the "?" tab. The `AboutDialog` window was replaced by `AboutPanel`.
+- **Manual window** (`ManualWindow`): on the left the **index** (level 1-3 headings, one click jumps to the section; width remembered), on the right the text. Drawn by `MarkdownRenderer` (new, no dependencies): headings, paragraphs, lists (also nested), bold, italic, `code`, code blocks, quotes, rule, simple tables, http(s) and internal (`#anchor`) links. Colours follow the theme. Changing language with the manual open re-reads it immediately.
+- **Embedded in the exe** (`EmbeddedResource` in `Meowly.csproj`): `docs/GUIDA_UTENTE.md` → `Manual.it.md`, `docs/en/USER_GUIDE.md` → `Manual.en.md`. The app's language is shown; if the translation were missing, Italian is shown with a notice. For a new language: `docs/<language>/USER_GUIDE.md`, a line in the csproj, the code in `Loc.Languages`.
+- **User guide in English** (`docs/en/USER_GUIDE.md`, English is the app's default language): full translation of the guide; the skin editor is not described in it. The translation standby concerns only the editor and what is tied to it. Main README in English.
+- C# compilation verified (0 errors); XAML/resources and window **not tried on Windows**.
 
-## Editor skin: campo Nome, nomi unici e max 64 caratteri (22/12)
-- **Editor**: sotto Skin/Verso c'è il campo **Nome** (solo il campo `name` dello skin.json, mai la cartella/id). Massimo 64 caratteri (anche incollando: il testo viene troncato e compare un avviso), non vuoto, **unico** tra tutte le skin incorporate e importate, senza distinguere maiuscole/minuscole. Si applica con Invio o uscendo dal campo; se non è valido NON si applica: scheda rossa nelle notifiche e il campo torna all'ultimo nome valido. L'elenco Skin in alto si aggiorna col nome nuovo. «Salva su skin.json» rifiuta un nome non valido; «Problemi (n)» segnala nome vuoto, lungo o duplicato.
-- **Importazione**: il nome mostrato viene adattato invece di fallire (tagliato a 64, « 2», « 3»… se già usato anche da una skin incorporata) con messaggio chiaro; stessa regola quando un tema viene ripristinato dal backup o dalla cartella `themes` (in memoria, il file non viene toccato). Nessun tema importato può più rubare il nome a un'altra skin.
-- **Cartelle/id unici**: già garantito (import e backup aggiungono `-2`, `-3`… se l'id esiste); non c'è un «salva con nome» che crei cartelle nuove.
-- **Skin incorporate**: l'editor le modifica come prima: il nuovo nome va nello `skin.json` su disco (`assets/skin/<id>`, o dove chiede «Salva»); l'exe lo riceve alla prossima compilazione. Nomi attuali (Meow, Capy, Corgy, Mukky, Tricy): nessun duplicato.
-- «Salva su skin.json» su un tema importato aggiorna anche il json tenuto in memoria (prima restava quello vecchio fino al riavvio, e un nuovo caricamento nell'editor faceva tornare il vecchio nome).
-- Compilazione C# verificata (0 errori); **non provato su Windows**.
+## Skin editor: Name field, unique names and max 64 characters (22 Dec)
+- **Editor**: below Skin/Direction there is the **Name** field (only the `name` field of skin.json, never the folder/id). Maximum 64 characters (also when pasting: the text is truncated and a warning appears), not empty, **unique** among all built-in and imported skins, case-insensitive. It is applied with Enter or on leaving the field; if invalid it is NOT applied: red card in the notifications and the field returns to the last valid name. The Skin list at the top updates with the new name. "Save to skin.json" refuses an invalid name; "Problems (n)" reports an empty, long or duplicate name.
+- **Import**: the displayed name is adapted instead of failing (cut to 64, " 2", " 3"… if already used, also by a built-in skin) with a clear message; same rule when a theme is restored from the backup or the `themes` folder (in memory, the file is not touched). No imported theme can steal another skin's name any more.
+- **Unique folders/ids**: already guaranteed (import and backup add `-2`, `-3`… if the id exists); there is no "save as" creating new folders.
+- **Built-in skins**: the editor modifies them as before: the new name goes into the `skin.json` on disk (`assets/skin/<id>`, or wherever "Save" asks); the exe receives it at the next build. Current names (Meow, Capy, Corgy, Mukky, Tricy): no duplicates.
+- "Save to skin.json" on an imported theme also updates the json kept in memory (before, the old one stayed until restart, and reloading in the editor brought back the old name).
+- C# compilation verified (0 errors); **not tried on Windows**.
 
-## Scorciatoia editor skin: Ctrl+Maiusc+E (22/12)
-- La scorciatoia (nascosta, dalle Impostazioni) che apre l'editor dei parametri skin passa da Ctrl+Maiusc+T a **Ctrl+Maiusc+E** (E come Editor). Non c'erano altre scorciatoie da tastiera globali in conflitto: nell'app esistono solo Esc/Invio nel campo di ricerca e frecce/Maiusc/Ctrl nelle anteprime e nei campi numerici.
-- Aggiornati codice, GUIDA/README/SKINS/ARCHITETTURA/STATO/TODO. Non provato su Windows (non compilato qui).
+## Skin editor shortcut: Ctrl+Shift+E (22 Dec)
+- The (hidden) shortcut, from Settings, that opens the skin parameters editor changes from Ctrl+Shift+T to **Ctrl+Shift+E** (E for Editor). There were no other conflicting global keyboard shortcuts: the app only has Esc/Enter in the search field and arrows/Shift/Ctrl in the previews and numeric fields.
+- Code, GUIDA/README/SKINS/ARCHITETTURA/STATO/TODO updated. Not tried on Windows (not compiled here).
 
-## Scheda Skin: campo di ricerca non più tagliato nell'anteprima (22/12)
-- **Problema**: nell'anteprima il campo di ricerca (immagine 560 px) appariva senza il bordo destro arrotondato. Non era l'immagine della skin (integra), ma il `WrapPanel` delle icone a lato della testa, limitato a `MaxWidth = 420`: tagliava ciò che era più largo.
-- **Ora**: il limite è `max(420, immagine più larga + 8)`, così nessuna icona viene tagliata; il `Viewbox` continua a scalare tutto in blocco.
-- Non provato su Windows (modifica C# semplice, non compilata qui).
+## Skin tab: search field no longer cut off in the preview (22 Dec)
+- **Problem**: in the preview the search field (560 px image) appeared without its rounded right border. It was not the skin image (intact), but the `WrapPanel` of icons beside the head, limited to `MaxWidth = 420`: it cut off whatever was wider.
+- **Now**: the limit is `max(420, widest image + 8)`, so no icon is cut; the `Viewbox` keeps scaling everything as a block.
+- Not tried on Windows (simple C# change, not compiled here).
 
-## Corpo barra: righe verticali sulla skin molto ridotta (23/12, terza correzione)
-- **Causa trovata** (nella skin «tatty», `scale` 0,225): ogni pezzo del corpo veniva ridimensionato **da solo** e il filtro di ridimensionamento mescola i pixel di bordo con il trasparente, quindi a ogni giunzione (e a ogni ripetizione del tratto, ogni ~140 px) restava una riga più chiara/scura. Il PNG di tatty è pulito: le colonne ai tagli (410/411 e 1028–1030) sono continue in colore e trasparenza, quindi nessuna modifica alla grafica è necessaria.
-- **Correzione** (`BarWindow.ComposeBody`): la striscia intera (coda sx + tratto a specchio + coda dx) si monta prima **alla risoluzione originale copiando i pixel**, poi si scala **una volta sola** alla larghezza in pixel del dispositivo. I bordi dei pezzi non vengono più filtrati.
-- Nota su tatty: `tileTo` (1030) supera di 2 px l'inizio della coda (1493−465 = 1028); non causa la riga, ma conviene portarlo a 1028 nell'editor.
-- Compilazione C# verificata (BarWindow), non provato su Windows.
+## Bar body: vertical lines on a very small skin (23 Dec, third fix)
+- **Cause found** (in the "tatty" skin, `scale` 0.225): each body piece was resized **on its own** and the resize filter blends edge pixels with the transparent, so at every joint (and at every repeat of the stretch, every ~140 px) a lighter/darker line remained. The tatty PNG is clean: the columns at the cuts (410/411 and 1028–1030) are continuous in colour and transparency, so no change to the artwork is needed.
+- **Fix** (`BarWindow.ComposeBody`): the whole strip (left tail + mirrored stretch + right tail) is first assembled **at the original resolution by copying pixels**, then scaled **once** to the device pixel width. Piece edges are no longer filtered.
+- Note on tatty: `tileTo` (1030) exceeds the start of the tail by 2 px (1493−465 = 1028); it does not cause the line, but it is better to bring it to 1028 in the editor.
+- C# compilation verified (BarWindow), not tried on Windows.
 
-## Corpo barra: un'unica bitmap, niente giunzioni (23/12, seconda correzione)
-- **La prima correzione (sovrapposizione di 1 px) non bastava**: la righetta restava. Il corpo non è più fatto di tre elementi affiancati (coda sx, tratto ripetuto con `ImageBrush`, coda dx) ma di **una sola bitmap** composta in memoria a pixel interi del dispositivo (`BarWindow.ComposeBody`, `RenderTargetBitmap`): code ai bordi, tratto ripetuto a specchio in mezzo (che passa 1 px sotto le code), larghezza del corpo arrotondata per eccesso al pixel. La bitmap si mostra senza ricampionamento (`NearestNeighbor`), anche ruotata di 90° o specchiata. Si ricompone se cambiano skin, larghezza, verso o DPI del monitor.
-- **Diagnostica**: avviando l'app con la variabile d'ambiente `MEOWLY_SEAM_DEBUG=1` dietro il corpo compare uno sfondo **magenta**: se la riga è magenta è un buco nel corpo; se resta del colore del corpo è nel PNG (pixel semitrasparenti ai bordi) o tra testa e corpo (due finestre separate).
-- Compilazione C# non verificata per questa modifica, non provato su Windows.
+## Bar body: a single bitmap, no joints (23 Dec, second fix)
+- **The first fix (1 px overlap) was not enough**: the thin line remained. The body is no longer made of three side-by-side elements (left tail, repeated stretch with `ImageBrush`, right tail) but of **one single bitmap** composed in memory at whole device pixels (`BarWindow.ComposeBody`, `RenderTargetBitmap`): tails at the edges, mirrored repeated stretch in the middle (which passes 1 px under the tails), body width rounded up to the pixel. The bitmap is shown without resampling (`NearestNeighbor`), even when rotated by 90° or mirrored. It is recomposed when skin, width, direction or monitor DPI change.
+- **Diagnostics**: starting the app with the environment variable `MEOWLY_SEAM_DEBUG=1` a **magenta** background appears behind the body: if the line is magenta it is a hole in the body; if it stays the body colour it is in the PNG (semi-transparent pixels at the edges) or between head and body (two separate windows).
+- C# compilation not verified for this change, not tried on Windows.
 
-## Corpo barra: niente più righetta verticale alle giunzioni (23/12)
-- **Problema**: a volte compariva una riga sottile verticale nel corpo (vicino alla testa), dove si incontrano coda sinistra, tratto ripetuto e coda destra: con scala non intera o DPI diversi i bordi cadevano su mezzi pixel e restava un filo di trasparenza.
-- **Correzione** (`BarWindow`): il tratto ripetuto passa **1 px sotto le code** (disegnate sopra), quindi non resta mai un buco; larghezza del tratto arrotondata al pixel; `SnapsToDevicePixels` e `EdgeMode=Aliased` su code, tratto e corpo. Vale per tutti e quattro i versi (la rotazione è applicata al corpo già composto). L'anteprima dell'editor usa l'immagine intera del corpo (nessuna giunzione), quindi non è coinvolta.
-- Compilazione C# verificata; non provato su Windows.
+## Bar body: no more vertical thin line at the joints (23 Dec)
+- **Problem**: sometimes a thin vertical line appeared in the body (near the head), where left tail, repeated stretch and right tail meet: with a non-integer scale or different DPI the edges fell on half pixels and a thread of transparency remained.
+- **Fix** (`BarWindow`): the repeated stretch passes **1 px under the tails** (drawn on top), so a hole never remains; stretch width rounded to the pixel; `SnapsToDevicePixels` and `EdgeMode=Aliased` on tails, stretch and body. Applies to all four directions (the rotation is applied to the already composed body). The editor preview uses the whole body image (no joints), so it is not involved.
+- C# compilation verified; not tried on Windows.
 
-## Skin: «(default)» e skin di prova (23/12)
-- **«(default)»**: nell'elenco della scheda Skin, nelle combo (Launcher ed editor) e nel titolo del dettaglio, la skin predefinita (id `default`, quella dei nuovi launcher e di ripiego) ha «(default)» dopo il suo nome (il `name` dello skin.json, es. «Meow (default)»). Localizzato it/en.
-- **`"test": true`** (chiave opzionale di skin.json): marca una skin di prova anche se sta in `assets/skin` (quindi incorporata). Compare con «(prova)» / «(test)» e con «di prova (non base)» invece di «incorporata». Per il resto come le incorporate: non si rimuove dall'app (si toglie cancellando la cartella e ricompilando). Nessuna altra chiave toccata.
-- Compilazione C# verificata; non provato su Windows.
+## Skin: "(default)" and test skins (23 Dec)
+- **"(default)"**: in the Skin tab list, in the combos (Launcher and editor) and in the detail title, the default skin (id `default`, the one for new launchers and the fallback) has "(default)" after its name (the `name` in skin.json, e.g. "Meow (default)"). Localised it/en.
+- **`"test": true`** (optional skin.json key): marks a skin as a test one even if it lives in `assets/skin` (so built-in). It appears with "(test)" and with "test (non-base)" instead of "built-in". Otherwise like the built-in ones: it cannot be removed from the app (remove it by deleting the folder and rebuilding). No other key touched.
+- C# compilation verified; not tried on Windows.
 
-## Scheda Skin: anteprime scalate in blocco (22/12)
-- **Problema**: dopo il passaggio alle immagini a scala 1:1 (testa, corpo, frecce, add, ricerca) l'anteprima risultava enorme.
-- **Ora**: tutta l'area anteprima (testa con gli elementi a lato e corpo) sta in un `Viewbox` che la riduce con **un unico fattore** (mai ingrandisce), altezza massima 220 px: le proporzioni relative tra le immagini restano quelle reali. Niente scroll orizzontale: se il pannello è stretto l'anteprima si rimpicciolisce ancora.
-- Da provare su Windows (non verificato qui: solo compilazione C#).
+## Skin tab: previews scaled as a block (22 Dec)
+- **Problem**: after switching to 1:1 scale images (head, body, arrows, add, search) the preview came out huge.
+- **Now**: the whole preview area (head with the elements beside it, and body) sits in a `Viewbox` that reduces it with **a single factor** (never enlarges), maximum height 220 px: the relative proportions between the images stay the real ones. No horizontal scroll: if the panel is narrow the preview shrinks further.
+- To be tested on Windows (not verified here: C# compilation only).
 
-## Scheda Launcher: colonne con limiti, pulsanti elementi su due righe (22/12)
-- **Problema**: allargando le prime due colonne (elenco launcher, impostazioni) la terza, quella degli elementi con i pulsanti in basso, veniva schiacciata fino a sparire.
-- **Ora**: la colonna elementi ha minimo **420 px**; l'elenco launcher ha tetto **390 px** e le impostazioni **690 px** (misure di riferimento: finestra ~1550 px = 390 + 690 + 420). Il tetto effettivo si abbassa se la finestra è stretta, così la terza colonna ha sempre il suo spazio (divisori compresi: il trascinamento si ferma al limite).
-- **Correzione all'avvio e al ridimensionamento**: larghezze ricordate (`panelWidths`) o finestra salvata fuori dai limiti vengono riportate dentro; la larghezza minima della finestra delle Impostazioni sale da 860 a 980 px (la finestra salvata più stretta viene allargata).
-- **Proporzioni**: nel codice c'è lo scalamento proporzionale delle colonne regolate a mano, ma alla prova di Alessandro (22/12) riducendo la finestra si restringe solo la terza colonna. Per ora si lascia così; da rivalutare (vedi TODO).
-- **Pulsanti elementi**: due righe fisse: sopra l'aggiunta (file: «Aggiungi file» e «Aggiungi separatore»; cartelle: «Aggiungi cartella…» e «Aggiungi contenuto cartella…»), sotto «Modifica…», «Elimina…» e le frecce; se manca spazio ogni riga va a capo.
-- Compilazione C# verificata (0 errori); layout non provato su Windows.
+## Launcher tab: columns with limits, item buttons on two rows (22 Dec)
+- **Problem**: widening the first two columns (launcher list, settings) squeezed the third, the items one with the buttons at the bottom, until it vanished.
+- **Now**: the items column has a minimum of **420 px**; the launcher list has a cap of **390 px** and the settings **690 px** (reference measures: window ~1550 px = 390 + 690 + 420). The effective cap lowers if the window is narrow, so the third column always has its space (dividers included: dragging stops at the limit).
+- **Correction at startup and on resize**: remembered widths (`panelWidths`) or a saved window outside the limits are brought back inside; the minimum width of the Settings window rises from 860 to 980 px (a saved narrower window is widened).
+- **Proportions**: in the code there is proportional scaling of the hand-adjusted columns, but in Alessandro's test (22 Dec) shrinking the window only narrows the third column. For now it stays that way; to be reconsidered (see TODO).
+- **Item buttons**: two fixed rows: above the add buttons (files: "Add file" and "Add separator"; folders: "Add folder…" and "Add folder contents…"), below "Edit…", "Delete…" and the arrows; if space runs out each row wraps.
+- C# compilation verified (0 errors); layout not tried on Windows.
 
-## Impostazioni: Generali a due colonne, anteprima skin completa (22/12)
-- **Generali**: lingua e tema ora sono affiancati (etichetta sopra, combo sotto). Il resto è su due colonne: a sinistra lingua/tema, comportamento e Informazioni (fa da jolly per bilanciare), a destra scorrimento e divisori. Le colonne hanno larghezza minima; se la finestra è stretta compare la barra di scorrimento.
-- **Skin**: l'anteprima mostra testa e corpo a grandezza reale (prima erano rimpiccioliti) e, a lato della testa sopra la barra, le icone freccia sinistra/destra, «add», il campo di ricerca e il pulsante di cancellazione, se la skin li ha. Se l'anteprima è più larga del pannello compare la barra di scorrimento orizzontale.
-- Compilazione C# verificata; XAML/aspetto non provati su Windows.
+## Settings: two-column General, full skin preview (22 Dec)
+- **General**: language and theme are now side by side (label above, combo below). The rest is in two columns: on the left language/theme, behaviour and About (acts as a wildcard to balance), on the right scrolling and dividers. Columns have a minimum width; if the window is narrow the scroll bar appears.
+- **Skin**: the preview shows head and body at real size (before they were shrunk) and, beside the head above the bar, the left/right arrow icons, "add", the search field and the clear button, if the skin has them. If the preview is wider than the panel the horizontal scroll bar appears.
+- C# compilation verified; XAML/appearance not tried on Windows.
 
-## Importazione skin più robusta (22/12)
-- **Prima**: il nome della cartella o dello zip (non il campo `name`) diventava l'id; se coincideva con una skin incorporata (default, capy, corgy, tricy, mukky…) l'import era rifiutato con «coincide con una skin incorporata». Zip con i file nella radice o in una sola cartella andavano; una cartella madre (con la skin in una sottocartella) no.
-- **Ora**: nessun rifiuto per il nome: la skin prende `nome-2`, `nome-3`… e un messaggio lo dice (le skin incorporate non si sovrascrivono mai). `ReadSource` accetta anche una cartella madre con una sola sottocartella-skin (le cartelle che iniziano per `_` o `.` si ignorano). Errori chiari e tradotti (`skin.err.*`): nessun skin.json (zip/cartella), zip non valido, skin.json non valido col dettaglio, file mancanti nominati. Lo zip viene sempre chiuso. Non provato su Windows.
+## More robust skin import (22 Dec)
+- **Before**: the folder or zip name (not the `name` field) became the id; if it coincided with a built-in skin (default, capy, corgy, tricy, mukky…) the import was refused with "coincides with a built-in skin". Zips with files in the root or in a single folder worked; a parent folder (with the skin in a subfolder) did not.
+- **Now**: no refusal because of the name: the skin gets `name-2`, `name-3`… and a message says so (built-in skins are never overwritten). `ReadSource` also accepts a parent folder with a single skin subfolder (folders starting with `_` or `.` are ignored). Clear, translated errors (`skin.err.*`): no skin.json (zip/folder), invalid zip, invalid skin.json with detail, missing files named. The zip is always closed. Not tried on Windows.
 
-## Editor skin: notifiche e «Problemi» (22/12)
-- Schede di notifica in alto a destra con bordo verde (fatto), giallo (avviso) o rosso (errore) e ✕: verde e giallo spariscono dopo circa 5 s, il rosso resta. Messaggi uguali si rinnovano invece di raddoppiare; l'errore «Valore non valido» sparisce quando il valore torna valido.
-- Il controllo di completezza è ora un pulsante accanto a «Copia ▾»: «✓ Skin completa» o «⚠ Problemi (n)»; l'elenco porta alla sezione e al verso da sistemare.
-- Documentato qui anche il pulsante **Copia ▾** (copia/prendi tutto un verso). Non provato su Windows.
+## Skin editor: notifications and "Problems" (22 Dec)
+- Notification cards at the top right with a green (done), yellow (warning) or red (error) border and ✕: green and yellow disappear after about 5 s, red stays. Identical messages renew instead of doubling; the "Invalid value" error disappears when the value becomes valid again.
+- The completeness check is now a button next to "Copy ▾": "✓ Skin complete" or "⚠ Problems (n)"; the list leads to the section and direction to fix.
+- The **Copy ▾** button (copy/take a whole direction) is also documented here. Not tried on Windows.
 
-## Lampeggio dell'intera barra (22/12)
-- Quando la testa lampeggia (Localizza, cambio launcher nelle Impostazioni) e la barra è aperta, lampeggia tutta la barra in sincrono: `BarWindow.Flash()` chiamata da `AnchorWindow.Flash()`. Non provato su Windows.
+## Whole-bar blinking (22 Dec)
+- When the head blinks (Locate, launcher change in Settings) and the bar is open, the whole bar blinks in sync: `BarWindow.Flash()` called by `AnchorWindow.Flash()`. Not tried on Windows.
 
-## Miniatura della testa nelle combo skin (22/12)
-- Nelle combo di scelta skin (Impostazioni → launcher, editor skin) prima del nome compare una piccola miniatura (22 px) della testa della skin. Helper `Ui.FillSkinCombo`. Non provato su Windows.
+## Head thumbnail in the skin combos (22 Dec)
+- In the skin choice combos (Settings → launcher, skin editor) a small (22 px) thumbnail of the skin's head appears before the name. Helper `Ui.FillSkinCombo`. Not tried on Windows.
 
-## Script di build e avvio (22/12)
-- Nuovi `build.cmd` (Release, `debug`, `clean`) e `run.cmd` (Debug, `release`, `exe` / `exe debug` per avviare l'exe già compilato), nello stile di `publish.cmd`. README aggiornato. Non provati su Windows.
+## Build and run scripts (22 Dec)
+- New `build.cmd` (Release, `debug`, `clean`) and `run.cmd` (Debug, `release`, `exe` / `exe debug` to launch the already built exe), in the style of `publish.cmd`. README updated. Not tried on Windows.
 
-## Fase 1 (M1) — Scheletro, modelli, persistenza
-- Solution `Meowly.sln` e `src/Meowly/Meowly.csproj` (.NET 8 WPF + WinForms, CommunityToolkit.Mvvm, asset come `Resource`).
-- Modelli: `AppConfig`, `ThemeConfig` (Anchor/Bar/Item), `GroupModel`, `LauncherItemModel`.
-- `ConfigService`: load/save atomico, export/import con validazione e backup, reset.
-- `StartupService` (chiave Run di HKCU) e `TrayService` (NotifyIcon + menu).
+## Phase 1 (M1) — Skeleton, models, persistence
+- Solution `Meowly.sln` and `src/Meowly/Meowly.csproj` (.NET 8 WPF + WinForms, CommunityToolkit.Mvvm, assets as `Resource`).
+- Models: `AppConfig`, `ThemeConfig` (Anchor/Bar/Item), `GroupModel`, `LauncherItemModel`.
+- `ConfigService`: atomic load/save, export/import with validation and backup, reset.
+- `StartupService` (HKCU Run key) and `TrayService` (NotifyIcon + menu).
 
-## Fase 2 (M2) — Ancora, barra slide-out, lancio
-- `AnchorWindow`: modalità solo immagine / forma, dimensione selezionabile, click vs drag, posizione salvata, sempre sopra la barra.
-- `BarWindow`: esce da sotto il bottone solo in larghezza (senza fade), parte iniziale vuota, altezza automatica o forzata.
-- `LaunchService` e `ShortcutService`: .exe, .lnk (risolti), cartelle in Explorer.
+## Phase 2 (M2) — Anchor, slide-out bar, launching
+- `AnchorWindow`: image-only / shape mode, selectable size, click vs drag, saved position, always above the bar.
+- `BarWindow`: slides out from under the button in width only (no fade), empty initial part, automatic or forced height.
+- `LaunchService` and `ShortcutService`: .exe, .lnk (resolved), folders in Explorer.
 
-## Fase 3 (M3) — Gruppi, icone, drag & drop
-- `IconExtractorService`: icone fino a 128 px da exe/lnk/cartelle con cache PNG.
-- Gruppi accordion orizzontali con header uniformi, ellissi + tooltip, tasto "+".
-- Drag & drop da Explorer e interno; menu contestuali; `ConfirmDialog` ("Sei sicuro?"), `EditItemDialog`, `EditGroupDialog`, `AboutDialog` (logo Atlas).
+## Phase 3 (M3) — Groups, icons, drag & drop
+- `IconExtractorService`: icons up to 128 px from exe/lnk/folders with PNG cache.
+- Horizontal accordion groups with uniform headers, ellipsis + tooltip, "+" button.
+- Drag & drop from Explorer and internal; context menus; `ConfirmDialog` ("Are you sure?"), `EditItemDialog`, `EditGroupDialog`, `AboutDialog` (Atlas logo).
 
-## Fase 4 (M4) — Impostazioni e tema
-- `SettingsWindow` a 4 schede; tema live per ancora, barra (gradiente, opacità, bordo, ombra, padding, altezza forzata), icone (dimensione, spaziatura), font e colore etichette.
+## Phase 4 (M4) — Settings and theme
+- `SettingsWindow` with 4 tabs; live theme for anchor, bar (gradient, opacity, border, shadow, padding, forced height), icons (size, spacing), label font and colour.
 
-## Fase 5 (M5) — Polish e rilascio
-- Manifest DPI PerMonitorV2, limite al monitor corrente con scorrimento orizzontale, badge rosso sui percorsi non trovati.
-- `publish.cmd`, `README.md`, guida utente e documentazione di architettura.
+## Phase 5 (M5) — Polish and release
+- PerMonitorV2 DPI manifest, limit to the current monitor with horizontal scrolling, red badge on paths not found.
+- `publish.cmd`, `README.md`, user guide and architecture documentation.
 
-## Formato unico
-- Deciso: formato JSON della spec + `runAsAdmin` (anche nel dialogo di modifica), percorsi `shell:` accettati. Nessun convertitore nell'app: l'elenco dell'utente è stato migrato una sola volta in un file di import (poi rimosso dal repository).
+## Single format
+- Decided: JSON format of the spec + `runAsAdmin` (also in the edit dialog), `shell:` paths accepted. No converter in the app: the user's list was migrated once into an import file (later removed from the repository).
 
-## Correzioni
-- La barra non viene più portata sopra l'ancora quando si clicca un'icona (finestra non attivabile). Nota: `Esc` non chiude più la barra.
-- Posizione e dimensione della finestra Impostazioni ricordate tra le aperture.
+## Fixes
+- The bar is no longer brought above the anchor when an icon is clicked (non-activatable window). Note: `Esc` no longer closes the bar.
+- Position and size of the Settings window remembered between openings.
 
-- Import JSON: scelta Accoda / Sostituisci + conferma; backup sempre.
+- JSON import: Append / Replace choice + confirmation; always a backup.
 
-## v2 — Launcher multipli, skin grafica, lingua
-- **Launcher multipli**: ogni icona + barra ha nome, posizione salvata, gruppi e skin propri. Configurazione `version: 2` (`launchers[]`); il tema personalizzabile è stato rimosso.
-- **Skin**: testa + corpo della barra (inizio, centro ripetuto a specchio, coda) da `head.png`/`body.png`/`skin.json`; scala in unità indipendenti dai pixel (segue il DPI); animazione "di coda"; altezza fissa. Skin di partenza: Unicorn Cat. Guida in `docs/SKINS.md`.
-- **Lingua** italiano/inglese: automatica da Windows (altrimenti inglese), cambio live dalle impostazioni.
-- **Selezione multipla** nella barra (Ctrl/Maiusc) con trascinamento, spostamento ed eliminazione di più icone.
-- Import: Accoda/Sostituisci sui launcher; esempio reale (poi rimosso dal repository, vedi 22/12).
+## v2 — Multiple launchers, graphic skin, language
+- **Multiple launchers**: each icon + bar has its own name, saved position, groups and skin. Configuration `version: 2` (`launchers[]`); the customisable theme was removed.
+- **Skin**: head + bar body (start, mirrored repeated centre, tail) from `head.png`/`body.png`/`skin.json`; scale in device-independent units (follows the DPI); "tail" animation; fixed height. Starter skin: Unicorn Cat. Guide in `docs/SKINS.md`.
+- **Language** Italian/English: automatic from Windows (otherwise English), live change from settings.
+- **Multiple selection** in the bar (Ctrl/Shift) with dragging, moving and deleting several icons.
+- Import: Append/Replace on launchers; real example (later removed from the repository, see 22 Dec).
 
-## v2.1 — Posizionamento icone
-- Posizioni in pixel fisici e clamp continuo all'area di lavoro del monitor (durante il drag, al caricamento, al cambio di schermo/DPI).
-- Disposizione automatica: icone mai sovrapposte (prima, dopo un import in coda, i launcher finivano uno sopra l'altro agli stessi bordi).
+## v2.1 — Icon positioning
+- Positions in physical pixels and continuous clamp to the monitor work area (while dragging, on load, on screen/DPI change).
+- Automatic arrangement: icons never overlap (before, after an append import, launchers ended up on top of each other at the same edges).
 
-- Skin default: scostamenti testa/corpo ricalibrati sul riferimento dell'utente (offsetX 240, offsetY 170); il corpo non finisce sotto la barra delle applicazioni.
-- Import da riga di comando: `--import file.json [--append]`.
+- Default skin: head/body offsets recalibrated on the user's reference (offsetX 240, offsetY 170); the body does not end up under the taskbar.
+- Command-line import: `--import file.json [--append]`.
 
-- Impostazioni → Launcher: monitor e posizione X/Y di ogni launcher (si aggiornano anche trascinando l'icona), «Individua» e «Individua tutti» (lampeggio).
+- Settings → Launcher: monitor and X/Y position of each launcher (also updated by dragging the icon), "Locate" and "Locate all" (blinking).
 
-- Z-order garantito: la barra non può più finire sopra la testa (hook su cambio di z-order) e le teste stanno sopra tutte le barre. Skin: `offsetY` 140.
+- Guaranteed z-order: the bar can no longer end up above the head (hook on z-order change) and heads stay above all bars. Skin: `offsetY` 140.
 
-## Da verificare su Windows
-Build completa v2, aspetto reale della skin (offset testa/corpo e margini icone in `skin.json`), z-order testa/barra, drag & drop e selezione multipla, icone reali.
+## To verify on Windows
+Full v2 build, real look of the skin (head/body offsets and icon margins in `skin.json`), head/bar z-order, drag & drop and multiple selection, real icons.
 
 
 ## v2.2
-- Programmi e collegamenti: solo icona più grande, nome nel tooltip (ritardo 120 ms). Cartelle: nome scritto dentro l'icona. Icone più vicine.
-- Rimossa l'opzione "mostra etichette"; i parametri sono nella skin (`item.*`).
+- Programs and shortcuts: only a larger icon, name in the tooltip (120 ms delay). Folders: name written inside the icon. Icons closer together.
+- Removed the "show labels" option; parameters are in the skin (`item.*`).
 
 ## v2.3
-- Apertura a sinistra quando l'icona è nella metà destra del monitor (corpo specchiato, `offsetXLeft/offsetYLeft` opzionali nella skin).
-- Trascinando l'icona a barra aperta, al rilascio lato e posizione si aggiornano; se la barra non ci sta più si chiude.
-- Corretto lo scarto barra/icona su monitor con DPI diversi: la barra è posizionata in pixel fisici rispetto all'icona, che comanda.
-- Corretto il collegamento mancante che teneva la barra sotto la testa.
+- Opens to the left when the icon is in the right half of the monitor (mirrored body, optional `offsetXLeft/offsetYLeft` in the skin).
+- Dragging the icon with the bar open, on release side and position update; if the bar no longer fits it closes.
+- Fixed the bar/icon offset on monitors with different DPI: the bar is positioned in physical pixels relative to the icon, which leads.
+- Fixed the missing link that kept the bar under the head.
 
 ## v2.4
-- Opzione Generali "Launcher sempre in primo piano": sopra qualsiasi finestra, e tra loro nell'ordine della lista (il primo è il più in alto).
-- Nelle Impostazioni i launcher sono una lista (non più una combo) con ▲/▼ per riordinarli.
+- General option "Launcher always on top": above any window, and among themselves in list order (the first is topmost).
+- In Settings the launchers are a list (no longer a combo) with ▲/▼ to reorder them.
 
 ## v2.5
-- Tema dell'interfaccia: Come il sistema / Chiaro / Scuro (Generali → Tema), cambio immediato. Stili propri per finestre, pulsanti, caselle, liste, albero, schede, scrollbar, menu e tooltip (`Themes/Controls.xaml`, `Services/ThemeService.cs`); barra del titolo scura e menu della tray inclusi. Restano di sistema i dialoghi nativi (Apri/Salva, selettore colore).
+- Interface theme: Like system / Light / Dark (General → Theme), immediate change. Own styles for windows, buttons, boxes, lists, tree, tabs, scrollbars, menus and tooltips (`Themes/Controls.xaml`, `Services/ThemeService.cs`); dark title bar and tray menu included. Native dialogs (Open/Save, colour picker) stay system ones.
 
 ## v3.0
-- **Launcher per tipo**: *File* (solo icone, il più grandi possibile; opzioni per launcher: dimensione % e spazio) e *Cartelle* (colonne da 2 righe con icona e nome troncato). Un launcher accetta solo il proprio tipo. Aggiunta del *contenuto* di una cartella (primo livello).
-- **Via i gruppi** (configurazione v3; le v2 si aggiornano da sole).
-- **Scroll senza barra di sistema**: frecce grafiche solo se servono (attenuate a fine corsa); "+" grafico senza etichetta.
-- **Skin riordinata**: `files`, `folders`, `separators`, `scroll`, `add`; rimossi `iconSize/width/appIconSize/appWidth/gap/labelPosition`.
-- Separatori orizzontali/verticali configurabili nella skin.
-- Logo Meowly (naming.png) senza arrotondamenti.
-- Robustezza: errori all'avvio in messaggio + `crash.log`; secondo avvio avvisa la prima istanza.
+- **Launchers by type**: *Files* (icons only, as large as possible; per-launcher options: size % and spacing) and *Folders* (2-row columns with icon and truncated name). A launcher accepts only its own type. Added the *contents* of a folder (first level).
+- **Groups removed** (configuration v3; v2 ones upgrade themselves).
+- **Scroll without the system bar**: graphic arrows only when needed (dimmed at the end of travel); graphic "+" without a label.
+- **Skin reorganised**: `files`, `folders`, `separators`, `scroll`, `add`; removed `iconSize/width/appIconSize/appWidth/gap/labelPosition`.
+- Horizontal/vertical separators configurable in the skin.
+- Meowly logo (naming.png) without rounded corners.
+- Robustness: startup errors in a message + `crash.log`; a second launch warns the first instance.
 
 ## v3.0.1
-- Corretto l'errore all'avvio sul tema ("oggetto in sola lettura"): i pennelli del tema ora si sostituiscono invece di essere modificati.
-- Ogni launcher ha un nome mostrato al passaggio del mouse sull'icona; se è vuoto compare "Meowly" (il nome si può svuotare da Rinomina).
-- Se l'avvio fallisce, l'app si chiude (prima poteva restare in vita senza finestre, impedendo i lanci successivi).
+- Fixed the startup error on the theme ("read-only object"): theme brushes are now replaced instead of modified.
+- Each launcher has a name shown when the mouse passes over the icon; if empty "Meowly" appears (the name can be emptied from Rename).
+- If startup fails, the app closes (before it could stay alive without windows, preventing later launches).
 
 ## v3.0.2
-- Le skin si leggono da `assets/skin/<nome>/` (immagini e `skin.json`): modifichi lì e ricompili, niente copie in `src`.
-- Skin default: icone più a sinistra (`content.left` 380), frecce più separate, nuove misure per frecce e "+".
-- Skin default: icone ancora più a sinistra (`content.left` 300), frecce alla stessa altezza e più in basso, "+" più in alto.
-- Scorrimento a scatti: le icone non vengono mai tagliate, la barra mostra un numero intero di icone e le frecce/rotella spostano di un'icona (o colonna) alla volta. `scroll.speed` sostituito da `scroll.repeatMs`.
-- Scorrimento come quello di sistema ma a moduli: rotella = righe di Windows (di solito 3) per tacca, freccia = 1 modulo, tenuta premuta ripete; animazione breve (120 ms), sempre su multipli della larghezza di un'icona.
-- Le skin vengono scoperte da sole: una nuova cartella in `assets/skin/<nome>/` con il suo `skin.json` compare nelle Impostazioni dopo la ricompilazione.
-- Skin default: icone ancora più a sinistra (`content.left` 250); "+" centrato sulla prima icona; frecce affiancate con metà spazio, centrate sullo stesso punto.
-- `files.paddingLeft` / `folders.paddingLeft`: spazio in più dalla testa per tipo di launcher (cartelle: 90). I pulsanti grafici si posizionano rispetto al centro della prima icona (x relativa), quindi seguono il layout.
-- Con le Impostazioni aperte ogni icona mostra il suo numero (lo stesso della lista, quello selezionato è evidenziato) e lampeggia quando lo scegli. "Impostazioni" dal menu di un'icona o della sua barra apre direttamente le impostazioni di quel launcher.
+- Skins are read from `assets/skin/<name>/` (images and `skin.json`): edit there and rebuild, no copies in `src`.
+- Default skin: icons further left (`content.left` 380), arrows more separated, new measures for arrows and "+".
+- Default skin: icons even further left (`content.left` 300), arrows at the same height and lower, "+" higher.
+- Stepped scrolling: icons are never cut, the bar shows a whole number of icons and arrows/wheel move by one icon (or column) at a time. `scroll.speed` replaced by `scroll.repeatMs`.
+- Scrolling like the system one but in modules: wheel = Windows lines (usually 3) per notch, arrow = 1 module, holding repeats; short animation (120 ms), always on multiples of an icon width.
+- Skins are discovered automatically: a new folder in `assets/skin/<name>/` with its `skin.json` appears in Settings after rebuilding.
+- Default skin: icons even further left (`content.left` 250); "+" centred on the first icon; arrows side by side with half the space, centred on the same point.
+- `files.paddingLeft` / `folders.paddingLeft`: extra space from the head per launcher type (folders: 90). Graphic buttons are positioned relative to the centre of the first icon (relative x), so they follow the layout.
+- With Settings open every icon shows its number (the same as in the list, the selected one highlighted) and blinks when you pick it. "Settings" from the menu of an icon or of its bar opens that launcher's settings directly.
 
-- Skin Tricy/Corgy/Capy: punti di taglio del body (capLeft/capRight/tileFrom/tileTo) e content calcolati sulle immagini reali (prima avevano i valori della skin default e ripetevano zampe/coda).
-- Finestra Informazioni: credito cambiato in "Un progetto di Atlantide Design" con link a https://github.com/atlantidezign/meowly (it/en).
-- Fix crash al cambio lingua ("elemento già figlio logico di un altro"): la ricostruzione delle Impostazioni ora è differita e stacca prima i contenuti vecchi.
-- Fix vero del crash al cambio lingua (dal crash.log): la scheda Launcher riusava due elementi (testo del tipo e pannello opzioni) tra una ricostruzione e l'altra; ora sono ricreati ogni volta.
+- Tricy/Corgy/Capy skins: body cut points (capLeft/capRight/tileFrom/tileTo) and content computed on the real images (before they had the default skin's values and repeated paws/tail).
+- About window: credit changed to "A project by Atlantide Design" with a link to https://github.com/atlantidezign/meowly (it/en).
+- Fix for the crash on language change ("element already logical child of another"): rebuilding Settings is now deferred and first detaches the old contents.
+- Real fix of the crash on language change (from crash.log): the Launcher tab reused two elements (type text and options panel) between one rebuild and the next; now they are recreated every time.
 
-## 1.0.0 — ultime modifiche prima dell'uscita
-- Versione portata a **1.0.0** (progetto, finestra Informazioni, README).
-- **Scorrimento e suggerimenti passano alle impostazioni generali**: ripetizione della freccia (`general.scrollRepeatMs`, 90), passi per scatto della rotellina (`general.wheelLines`, 0 = come Windows) e ritardo del suggerimento (`general.tooltipDelayMs`, 120) non sono più parametri di skin (`scroll.repeatMs`, `scroll.wheelLines`, `item.tooltipDelayMs`, ora ignorati) ma preferenze dell'utente in Impostazioni → Generali → «Scorrimento e suggerimenti», con cursori (mai caselle vuote); tolti dalla scheda Pulsanti dell'editor. Da provare su Windows.
-- **Impostazioni**: la scheda «Dati JSON» (troppo tecnica) si chiama ora **«Dati e backup»** (in inglese «Data & backup»).
-- **Editor, elenco sezioni riordinato**: ASPETTO (Immagini, Testa, Corpo, **Margini**: la ex scheda Contenuto, rinominata), POSIZIONI (Pulsanti, Ricerca), CONTENUTO (Testo, Linee), MODALITÀ (File, Cartelle). Da provare su Windows.
-- **Impostazioni launcher, posizione**: X e Y su due righe con etichetta allineata a «Monitor» e pulsanti − / + (e frecce su/giù, Maiusc ×10) che spostano subito il launcher; pulsanti Applica/Centra/Individua più distanziati. Compila nel controllo C#, non provato su Windows.
-- **Editor, parte «per verso» e parte «per tutti»**: in cima all'elenco compare il nome del verso scelto, in grigio corsivo; le sezioni fino alla riga dipendono dal verso. Sotto la riga c'è CONTENUTO (Testo, Linee e la nuova scheda **Modalità** con l'alone dei file e lo sfondo delle voci delle cartelle, con un titolo ciascuno): stile uguale per tutti i versi. Il gruppo «MODALITÀ» (File, Cartelle) si chiama ora **DISPOSIZIONE**, per non confondersi con la scheda. Compila nel controllo C#, non provato su Windows.
-- **Impostazioni, posizione con limiti**: X e Y accettano solo cifre e restano dentro l'area di lavoro del monitor (da 0 a larghezza/altezza meno l'icona); invio, uscita dalla casella, + e − applicano, e il valore corretto viene riscritto. Casella vuota = posizione attuale. Le finestre di modifica elemento hanno solo testi, nessun numero. Compila nel controllo C#, non provato su Windows.
-- **skin.json puliti**: tolte dalle 4 skin le vecchie chiavi ignorate `item.tooltipDelayMs`, `scroll.repeatMs`, `scroll.wheelLines`.
-- **Editor, etichette coerenti**: «Freccia sinistra: X», «Campo: X», «Pulsante X: X» ecc.; in Ricerca il pulsante che cancella il testo si chiama «Pulsante X». Compila nel controllo C#, non provato su Windows.
-- **Editor, spiegazioni**: ogni sezione (Corpo, Margini, Pulsanti, Ricerca, Testo, Linee, File, Cartelle) si apre con una spiegazione di max 2 righe, e ogni gruppo di campi ha una riga di spiegazione prima dei controlli (come già in Immagini). Compila nel controllo C#, non provato su Windows.
-- **Alone (glow) attorno alle icone dei launcher di file**: blocco di skin `files.glow` (`enabled`, `color`, `size`, `alpha`; spento di default), disegnato con un'ombra senza spostamento. **Editor**: l'elenco a sinistra ha ora due gruppi separati, «Modalità file» (scheda File: misure delle icone, larghezza del separatore, alone) e «Modalità cartelle» (scheda Cartelle); la scheda Contenuto resta con i soli margini del corpo. Da provare su Windows.
-- **Scheda «Skin» nelle Impostazioni** (per tutti gli utenti, non serve l'editor): elenco delle skin con anteprima, «Usa per il launcher», importa da cartella o zip (anche con drag&drop), **esporta in zip** (per scambiarle), rimuovi (solo importate, i launcher passano a `default`), apri cartella dei temi. La sezione «Importa» è stata tolta dall'editor. Compila nel controllo C#, non provato su Windows. Prossimo passo previsto: estensione `.meowskin`.
-- **Temi importati persistenti**: l'import da cartella o zip copia il tema in `%APPDATA%\Meowly\themes\<nome>` e resta dopo il riavvio e nei backup; conferma per sovrascrivere un nome già importato, rifiuto dei nomi delle skin incorporate, pulsante «Rimuovi questo tema». «Salva su skin.json» aggiorna la copia. Da provare su Windows.
-- **Sfondo delle voci nei launcher di cartelle**: nuovo blocco di skin `folders.background` (`enabled`, `color`, `alpha`; spento di default), disegnato dietro ogni voce (icona + nome), sotto le righette; nell'editor, sezione Cartelle. Ereditato per verso come gli altri campi. Da provare su Windows.
-- **Editor, scheda Cartelle**: campi raggruppati per ciò su cui agiscono (disposizione, icona e nome, sfondo della voce) con linee orizzontali leggere tra i gruppi; nello sfondo prima la casella che attiva, poi colore e opacità. Da provare su Windows.
-- **Editor, controlli sui valori**: ogni campo numerico ha minimo e massimo (gli stessi che applica il caricamento della skin): vale scrivendo, incollando e con i pulsanti +/−, le frecce della tastiera e Maiusc (×10); un valore fuori misura viene riportato al limite con un avviso. Le caselle non restano mai vuote: se manca il valore si vede quello di base del verso o il predefinito della skin, e una casella svuotata torna a quel valore. Un verso scrive un valore solo se lo cambi, così continua a ereditare dalla base. Da provare su Windows.
-- **Editor, schede raggruppate**: anche Contenuto (margini del corpo / misure dei file), Pulsanti (una freccia, l'altra, «+», comportamento) e Ricerca (campo, X, margini del testo) hanno i campi raggruppati con linee leggere. «Testo, linee e colori» è diventata due schede, **Testo** (carattere, dimensioni, colori) e **Linee** (righe orizzontali e verticali, con l'interruttore per primo). Da provare su Windows.
-- **Tabella degli elementi (Impostazioni)**: stile proprio piatto, senza gradienti, con i colori del tema chiaro/scuro (intestazione, righe con linea sottile, evidenziazione e passaggio del mouse come nelle altre liste), in `Themes/Controls.xaml`. Compila nel controllo C#, XAML non verificato su Windows.
-- **Impostazioni, rifiniture**: pulsante «Informazioni su Meowly» di dimensione normale; etichette della colonna centrale più larghe (a capo solo per parole intere); elementi del launcher in tabella piatta (Nome, Tipo, Percorso) con bordi leggeri. Guida: nuova sezione che distingue divisori, separatori e righette. Da provare su Windows.
-- **Pannelli**: documentazione allineata a Impostazioni (tre colonne) ed editor (elenco sezioni, pannello, anteprima).
-- **Nomi**: nei launcher di cartelle il nome è sempre visibile, nei launcher di file ci sono solo le icone. Nessuna opzione per l'utente (l'opzione «Mostra i nomi» è stata tolta).
-- **Verticale, nomi leggibili**: se il nome non sta su una riga va sempre a capo su due righe (anche dentro la parola, poi troncato con «…»; carattere un po' più piccolo e riga più alta), senza parametri né opzioni. Il controllo di completezza dell'editor avvisa quando lo spessore lascia ai nomi meno di 60 unità. Da provare su Windows.
-- Documentazione riorganizzata: indice in `docs/README.md`, guida utente e guida per chi crea skin aggiornate, architettura aggiornata.
+## 1.0.0 — last changes before release
+- Version raised to **1.0.0** (project, About window, README).
+- **Scrolling and tooltips move to the general settings**: arrow repeat (`general.scrollRepeatMs`, 90), wheel steps per notch (`general.wheelLines`, 0 = like Windows) and tooltip delay (`general.tooltipDelayMs`, 120) are no longer skin parameters (`scroll.repeatMs`, `scroll.wheelLines`, `item.tooltipDelayMs`, now ignored) but user preferences in Settings → General → "Scrolling and tooltips", with sliders (never empty boxes); removed from the editor's Buttons tab. To be tested on Windows.
+- **Settings**: the "JSON data" tab (too technical) is now called **"Data & backup"** (Italian "Dati e backup").
+- **Editor, reordered section list**: LOOK (Images, Head, Body, **Margins**: the former Content tab, renamed), POSITIONS (Buttons, Search), CONTENT (Text, Lines), MODES (Files, Folders). To be tested on Windows.
+- **Launcher settings, position**: X and Y on two rows with label aligned to "Monitor" and − / + buttons (and up/down arrows, Shift ×10) that move the launcher immediately; Apply/Center/Locate buttons more spaced. Compiles in the C# check, not tried on Windows.
+- **Editor, "per direction" part and "for all" part**: at the top of the list the name of the chosen direction appears, in grey italics; the sections down to the line depend on the direction. Below the line is CONTENT (Text, Lines and the new **Mode** tab with the files glow and the folders item background, each with a title): same style for all directions. The "MODES" group (Files, Folders) is now called **LAYOUT**, to avoid confusion with the tab. Compiles in the C# check, not tried on Windows.
+- **Settings, position with limits**: X and Y accept only digits and stay inside the monitor work area (from 0 to width/height minus the icon); Enter, leaving the box, + and − apply, and the corrected value is written back. Empty box = current position. Item edit windows have only texts, no numbers. Compiles in the C# check, not tried on Windows.
+- **Clean skin.json**: the old ignored keys `item.tooltipDelayMs`, `scroll.repeatMs`, `scroll.wheelLines` removed from the 4 skins.
+- **Editor, consistent labels**: "Left arrow: X", "Field: X", "X button: X" etc.; in Search the button that clears the text is called "X button". Compiles in the C# check, not tried on Windows.
+- **Editor, explanations**: each section (Body, Margins, Buttons, Search, Text, Lines, Files, Folders) opens with an explanation of max 2 lines, and each group of fields has an explanation line before the controls (as already in Images). Compiles in the C# check, not tried on Windows.
+- **Glow around the icons of files launchers**: skin block `files.glow` (`enabled`, `color`, `size`, `alpha`; off by default), drawn with a shadow without offset. **Editor**: the list on the left now has two separate groups, "Files mode" (Files tab: icon measures, separator width, glow) and "Folders mode" (Folders tab); the Content tab keeps only the body margins. To be tested on Windows.
+- **"Skin" tab in Settings** (for all users, the editor is not needed): list of skins with preview, "Use for the launcher", import from folder or zip (also by drag&drop), **export to zip** (to exchange them), remove (imported only, launchers switch to `default`), open themes folder. The "Import" section was removed from the editor. Compiles in the C# check, not tried on Windows. Planned next step: `.meowskin` extension.
+- **Persistent imported themes**: importing from folder or zip copies the theme to `%APPDATA%\Meowly\themes\<name>` and it stays after restart and in backups; confirmation to overwrite an already imported name, refusal of built-in skin names, "Remove this theme" button. "Save to skin.json" updates the copy. To be tested on Windows.
+- **Item background in folders launchers**: new skin block `folders.background` (`enabled`, `color`, `alpha`; off by default), drawn behind every item (icon + name), under the thin lines; in the editor, Folders section. Inherited per direction like the other fields. To be tested on Windows.
+- **Editor, Folders tab**: fields grouped by what they act on (layout, icon and name, item background) with light horizontal lines between groups; in the background first the enabling checkbox, then colour and opacity. To be tested on Windows.
+- **Editor, value checks**: every numeric field has a minimum and maximum (the same ones applied by skin loading): valid when typing, pasting and with the +/− buttons, keyboard arrows and Shift (×10); an out-of-range value is brought back to the limit with a warning. Boxes never stay empty: if the value is missing the direction's base or the skin's default is shown, and an emptied box returns to that value. A direction writes a value only if you change it, so it keeps inheriting from the base. To be tested on Windows.
+- **Editor, grouped tabs**: Content (body margins / file measures), Buttons (one arrow, the other, "+", behaviour) and Search (field, X, text margins) also have their fields grouped with light lines. "Text, lines and colours" became two tabs, **Text** (font, sizes, colours) and **Lines** (horizontal and vertical lines, with the switch first). To be tested on Windows.
+- **Items table (Settings)**: own flat style, no gradients, with light/dark theme colours (header, rows with a thin line, highlight and mouse hover as in the other lists), in `Themes/Controls.xaml`. Compiles in the C# check, XAML not verified on Windows.
+- **Settings, refinements**: "About Meowly" button of normal size; wider labels in the middle column (wrapping only at whole words); launcher items in a flat table (Name, Type, Path) with light borders. Guide: new section that distinguishes dividers, separators and thin lines. To be tested on Windows.
+- **Panels**: documentation aligned with Settings (three columns) and editor (section list, panel, preview).
+- **Names**: in folders launchers the name is always visible, in files launchers only icons. No user option (the "Show names" option was removed).
+- **Vertical, readable names**: if the name does not fit on one line it always wraps onto two lines (also inside a word, then truncated with "…"; slightly smaller font and taller row), with no parameters or options. The editor's completeness check warns when the thickness leaves the names less than 60 units. To be tested on Windows.
+- Documentation reorganised: index in `docs/README.md`, user guide and skin-creator guide updated, architecture updated.
 
-## Sviluppo 3.1 (confluito nella 1.0.0, da provare su Windows)
-- **Cartelle con contenuto**: filtri di esclusione per estensione (`.ini;.db`) e per nome con `*` `?`, opzione "mostra nascosti e di sistema", ordinamento (nome / data / tipo). Si impostano da Modifica sull'elemento.
-- **Collegamenti (.lnk)**: si lanciano dalla shell (rispettano finestra ridotta a icona, amministratore del collegamento...). Si risolve il bersaglio a mano solo con "come amministratore", argomenti o cartella di lavoro propri.
-- **Separatori** nei launcher di file: nuovo elemento (`kind: separator`), aggiunto dal menu "+" o dalle Impostazioni, spostabile col trascinamento ed eliminabile dal menu. Skin: `files.separatorWidth`, la linea usa lo stile di `separators`.
-- **Quattro versi di apertura** (3.1): da sinistra a destra (base), da destra a sinistra, dall'alto in basso, dal basso verso l'alto. Il verso lo decide la posizione della testa nel monitor (metà sinistra/destra per i launcher orizzontali, metà alta/bassa per quelli verticali; menu "Orientamento" per launcher). Ogni verso può avere immagini proprie (`left_*.png`, `down_*.png`, `up_*.png`, testa compresa) e un blocco di parametri proprio (`left`, `down`, `up` in skin.json); le immagini mancanti si ricavano da quelle base (specchiate o ruotate). Le cartelle in verticale hanno una sola colonna senza righe. Vedi SKINS.md.
-- **Editor dei parametri skin** (strumento nascosto, Ctrl+Maiusc+E dalle Impostazioni): menu "Verso" per modificare i parametri di ciascun verso; effetto immediato, salva nello skin.json.
-- Immagini dei versi **dichiarate nello skin.json** (`file` + `drawn` per head/body/frecce/+ in ogni verso, blocchi `left`/`down`/`up` presenti in tutte le skin con gli stessi file di base): niente più ricerca di `left_*`/`down_*`/`up_*`/`v_*` per nome. Specchio o rotazione secondo `drawn`. Le frecce usate a sinistra con `drawn: right` ora si specchiano.
-- `head.drawn` facoltativo (la testa resta dritta se assente); documentate le frecce su/giù dedicate nei blocchi `down`/`up`.
-- Pubblicazione: `publish.cmd` ora produce un UNICO `Meowly.exe` (autonomo, compresso, senza .pdb e senza dll nativi a parte); `publish.cmd small` la versione leggera che richiede .NET 8 Desktop Runtime. Versione 3.1.0.
-- `default_icon.png` rinominata `author.png` (logo dell'autore: «Info su» e icona di ripiego dei file senza icona).
-- Editor delle skin: la scheda «Linee e colori» diventa **Testo, linee e colori**: carattere e dimensioni dei testi (cartelle, ricerca), grassetto, colori e linee in un posto solo.
-- Editor delle skin: linea sottile a destra dell'elenco delle sezioni (chiude la prima colonna).
-- Divisori dei pannelli configurabili in Impostazioni → Generale («Divisori dei pannelli»): visibili sì/no (spenti restano trascinabili ma invisibili), larghezza 2–12, opacità, colore (vuoto = tema). Chiavi `general.dividerVisible/dividerThickness/dividerAlpha/dividerColor`.
-- Larghezze delle colonne (Impostazioni e editor delle skin) e dimensione della finestra dell'editor **ricordate** nella configurazione (`general.panelWidths`, per app, non per skin: l'aspetto dell'interfaccia segue il tema chiaro/scuro, non la skin della barra). I divisori sono ora visibili (sottili, colore del tema).
-- **Riorganizzazione**: l'editor delle skin ha ora tre colonne: elenco delle sezioni raggruppate (Aspetto: Immagini, Testa, Corpo · Contenuto: Contenuto, Cartelle, Ricerca, Pulsanti · Testo, linee e colori · Strumenti: Importa), pannello della sezione e anteprima sempre a fianco (composizione; i tagli nella sezione Corpo); i divisori tra le colonne si trascinano. Le Impostazioni, scheda Launcher, hanno tre colonne ridimensionabili: elenco dei launcher (con ▲ ▼, Nuovo, Rinomina, Elimina) · impostazioni del launcher · elementi. I pulsanti impilati ora hanno uno spazio tra loro.
-- Editor delle skin, scheda Testa: l'elemento **selezionato** (corpo o pulsante) ha un riquadro giallo pieno e le **frecce** della tastiera lo spostano di 1 px (Maiusc = 10); **pan** trascinando lo sfondo (o col tasto centrale); zoom predefinito adattato a testa+corpo+pulsanti (non a tutto il piano), zoom con «−» «+» «1:1» e Ctrl+rotella intorno al centro della vista.
-- Editor delle skin: **controllo di completezza** (banner verde/arancio con l'elenco di cosa manca): obbligatorie testa, corpo, due frecce, +, campo di ricerca e X; segnala anche nome mancante, file dichiarati ma assenti, tagli del corpo incoerenti. Righe rosse e ⚠ sulla scheda Immagini.
-- Campo «Cerca…» della barra: la scritta è centrata in verticale e sparisce quando il campo ha il cursore.
-- Editor delle skin: «Salva» applica anche la skin a tutti i launcher prima di scrivere il file.
-- Editor delle skin: la finestra si può ridimensionare (800×880 all'apertura, minimo 640×560); le schede occupano lo spazio che resta, sopra le anteprime e i pulsanti.
-- Editor delle skin: i pulsanti di importazione (cartella / zip) sono nella nuova scheda **Importa**, che ha anche un'area dove trascinare da Explorer la cartella o lo zip del tema.
-- Editor delle skin: i colori si scelgono con il selettore (quadratino cliccabile + esadecimale), il carattere con un menu dei font base di Windows (un nome diverso scritto a mano nello skin.json resta in elenco); cambiando verso o skin si resta nella scheda in cui si era.
-- Impostazioni launcher: i pulsanti Applica / Centra / Individua / Individua tutti vanno su una seconda riga (prima «Individua tutti» era tagliato); nuovo **Centra**: porta l'icona al centro dell'area di lavoro del monitor scelto.
-- Icona dell'applicazione unica: `Assets/icon.png` (ex `shape.png`) è la sorgente; `tools/make_ico.py` ne ricava `meowly.ico` (exe, tray) e tutte le finestre usano la stessa icona (prima Impostazioni usava la testa della skin). Tolta `mascotte.png`, inutilizzata.
-- Editor delle skin: nuova scheda **Testa** (anteprima di composizione con corpo trascinabile per tutti e 4 i versi, cursore della scala con misura reale e righello, valori numerici avanzati; tolte da «Corpo» scala e offset e la scheda «Posizione»); scheda **Immagini** con menu dei file realmente presenti (anche vuoto) e del «disegnata per»; pulsante **⟳** che rilegge json e immagini da disco svuotando i file non più presenti. Compila nel controllo C#, non provato su Windows.
-- Skin default: aggiunte tutte le immagini segnaposto dei quattro versi (`left_*`, `down_*`, `up_*`: testa, corpo, due frecce, +), già specchiate/ruotate e dichiarate nello skin.json.
-- Editor parametri: importazione di un tema da cartella o zip, solo in memoria (sparisce al riavvio).
-- Editor parametri, scheda Corpo: anteprima del corpo con linee di taglio spostabili a scatti di 1 px (2 linee collegate o 4 separate), zoom (Adatta, +/−, 1:1, Ctrl+rotella), frecce da tastiera; sincronizzata coi campi numerici.
-- Temi importati: «Salva» scrive nella cartella d'origine (import da cartella) oppure crea accanto allo zip la cartella `meowly_skin_<nome>` con skin.json e immagini.
+## Development 3.1 (folded into 1.0.0, to be tested on Windows)
+- **Folders with contents**: exclusion filters by extension (`.ini;.db`) and by name with `*` `?`, "show hidden and system" option, sorting (name / date / type). Set from Edit on the item.
+- **Shortcuts (.lnk)**: launched from the shell (they respect minimised window, the shortcut's administrator...). The target is resolved by hand only with "as administrator", own arguments or working folder.
+- **Separators** in files launchers: new item (`kind: separator`), added from the "+" menu or from Settings, movable by dragging and deletable from the menu. Skin: `files.separatorWidth`, the line uses the `separators` style.
+- **Four opening directions** (3.1): left to right (base), right to left, top to bottom, bottom to top. The direction is decided by the head's position on the monitor (left/right half for horizontal launchers, top/bottom half for vertical ones; "Orientation" menu per launcher). Each direction can have its own images (`left_*.png`, `down_*.png`, `up_*.png`, head included) and its own parameter block (`left`, `down`, `up` in skin.json); missing images are derived from the base ones (mirrored or rotated). Vertical folders have a single column without rows. See SKINS.md.
+- **Skin parameters editor** (hidden tool, Ctrl+Shift+E from Settings): "Direction" menu to edit the parameters of each direction; immediate effect, saves to skin.json.
+- Direction images **declared in skin.json** (`file` + `drawn` for head/body/arrows/+ in each direction, `left`/`down`/`up` blocks present in all skins with the same base files): no more searching for `left_*`/`down_*`/`up_*`/`v_*` by name. Mirror or rotation according to `drawn`. Arrows used on the left with `drawn: right` are now mirrored.
+- `head.drawn` optional (the head stays upright if absent); dedicated up/down arrows documented in the `down`/`up` blocks.
+- Publishing: `publish.cmd` now produces a SINGLE `Meowly.exe` (self-contained, compressed, no .pdb and no separate native dlls); `publish.cmd small` the light version that requires the .NET 8 Desktop Runtime. Version 3.1.0.
+- `default_icon.png` renamed `author.png` (author's logo: "About" and fallback icon for files without an icon).
+- Skin editor: the "Lines and colours" tab becomes **Text, lines and colours**: font and text sizes (folders, search), bold, colours and lines in one place.
+- Skin editor: thin line at the right of the section list (closes the first column).
+- Panel dividers configurable in Settings → General ("Panel dividers"): visible yes/no (off they stay draggable but invisible), width 2–12, opacity, colour (empty = theme). Keys `general.dividerVisible/dividerThickness/dividerAlpha/dividerColor`.
+- Column widths (Settings and skin editor) and editor window size **remembered** in the configuration (`general.panelWidths`, per app, not per skin: the interface look follows the light/dark theme, not the bar skin). Dividers are now visible (thin, theme colour).
+- **Reorganisation**: the skin editor now has three columns: list of grouped sections (Look: Images, Head, Body · Content: Content, Folders, Search, Buttons · Text, lines and colours · Tools: Import), section panel and preview always beside it (composition; the cuts in the Body section); dividers between columns can be dragged. Settings, Launcher tab, have three resizable columns: launcher list (with ▲ ▼, New, Rename, Delete) · launcher settings · items. Stacked buttons now have a gap between them.
+- Skin editor, Head tab: the **selected** element (body or button) has a solid yellow frame and the keyboard **arrows** move it by 1 px (Shift = 10); **pan** by dragging the background (or with the middle button); default zoom fitted to head+body+buttons (not the whole plane), zoom with "−" "+" "1:1" and Ctrl+wheel around the view centre.
+- Skin editor: **completeness check** (green/orange banner with the list of what is missing): head, body, two arrows, +, search field and X are mandatory; it also reports missing name, files declared but absent, inconsistent body cuts. Red rows and ⚠ on the Images tab.
+- "Search…" field of the bar: the text is vertically centred and disappears when the field has the cursor.
+- Skin editor: "Save" also applies the skin to all launchers before writing the file.
+- Skin editor: the window can be resized (800×880 on opening, minimum 640×560); tabs take the remaining space, above the previews and buttons.
+- Skin editor: the import buttons (folder / zip) are in the new **Import** tab, which also has an area where you can drag the theme's folder or zip from Explorer.
+- Skin editor: colours are chosen with the picker (clickable swatch + hexadecimal), the font with a menu of basic Windows fonts (a different name typed by hand in skin.json stays in the list); changing direction or skin you stay on the tab you were in.
+- Launcher settings: the Apply / Center / Locate / Locate all buttons go on a second row (before "Locate all" was cut off); new **Center**: brings the icon to the centre of the chosen monitor's work area.
+- Single application icon: `Assets/icon.png` (formerly `shape.png`) is the source; `tools/make_ico.py` derives `meowly.ico` from it (exe, tray) and all windows use the same icon (before Settings used the skin's head). Removed `mascotte.png`, unused.
+- Skin editor: new **Head** tab (composition preview with draggable body for all 4 directions, scale slider with real measure and ruler, advanced numeric values; scale and offset removed from "Body" and the "Position" tab); **Images** tab with a menu of the files actually present (even empty) and of "drawn for"; **⟳** button that re-reads json and images from disk emptying files no longer present. Compiles in the C# check, not tried on Windows.
+- Default skin: added all the placeholder images for the four directions (`left_*`, `down_*`, `up_*`: head, body, two arrows, +), already mirrored/rotated and declared in skin.json.
+- Parameters editor: importing a theme from folder or zip, in memory only (disappears on restart).
+- Parameters editor, Body tab: body preview with cut lines movable in 1 px steps (2 linked lines or 4 separate), zoom (Fit, +/−, 1:1, Ctrl+wheel), keyboard arrows; synchronised with the numeric fields.
+- Imported themes: "Save" writes to the original folder (folder import) or creates next to the zip the folder `meowly_skin_<name>` with skin.json and images.
 
-## Backup e ripristino (3.2, da provare su Windows)
-- Nuovo `Services/BackupService.cs`: **Impostazioni → Dati e backup → Backup e ripristino**. «Crea backup…» scrive un unico `.zip` con `manifest.json`, `config.json` (launcher, elementi, preferenze) e `themes/<id>/` (skin.json + png dei temi importati). «Ripristina backup…» (con «Sei sicuro?») sostituisce tutto, preferenze comprese, dopo aver salvato una copia `config.json.backup-<data>` della configurazione attuale.
-- I temi ripristinati vanno in `%APPDATA%\Meowly\themes\<id>` e vengono ricaricati a ogni avvio (`SkinService.LoadUserThemes`, chiamato prima di leggere la configurazione): così uno skin importato e usato da un launcher non torna più a «default» al riavvio.
-- Il ripristino accetta solo `config.json`, `skin.json` e `.png` nei percorsi attesi (niente percorsi fuori cartella), ignora i temi con l'id di una skin incorporata, controlla la configurazione prima di toccare qualsiasi file.
-- `SkinService.ImportFrom` rifattorizzato (`ParseTheme`). Compila nel controllo C# (stub); non provato su Windows.
+## Backup and restore (3.2, to be tested on Windows)
+- New `Services/BackupService.cs`: **Settings → Data & backup → Backup and restore**. "Create backup…" writes a single `.zip` with `manifest.json`, `config.json` (launchers, items, preferences) and `themes/<id>/` (skin.json + png of imported themes). "Restore backup…" (with "Are you sure?") replaces everything, preferences included, after saving a copy `config.json.backup-<date>` of the current configuration.
+- Restored themes go to `%APPDATA%\Meowly\themes\<id>` and are reloaded at every startup (`SkinService.LoadUserThemes`, called before reading the configuration): so an imported skin used by a launcher no longer goes back to "default" on restart.
+- Restore accepts only `config.json`, `skin.json` and `.png` in the expected paths (no paths outside the folder), ignores themes with the id of a built-in skin, checks the configuration before touching any file.
+- `SkinService.ImportFrom` refactored (`ParseTheme`). Compiles in the C# check (stub); not tried on Windows.
 
-## Ricerca rapida (3.2, da provare su Windows)
-- Campo di ricerca sopra la barra, dopo le frecce: filtra mentre si digita (nome o nome file; separatori nascosti), «Nessun risultato», Invio = avvia il primo, Esc = cancella, X per svuotare. La barra resta non attivabile salvo quando ci si clicca per scrivere (`Native.SetActivatable`); il filtro si azzera alla chiusura. In verticale il campo ruota con la barra.
-- `skin.json`: nuovo blocco `search` (`field`, `clear`, `fontSize`, `paddingLeft`, `paddingRight`, `textColor`) con immagini e posizioni **per ogni verso** (blocchi `left`, `down`, `up`). Senza immagine del campo la skin non ha la ricerca. Skin `default`: 8 segnaposto `[left_|down_|up_]search_field.png` / `search_clear.png`.
-- Opzione per launcher **«Ricerca rapida attiva»** (`searchEnabled`, predefinito sì) nella scheda Launcher.
-- Editor skin: immagini «Ricerca: campo» e «Ricerca: X» nella scheda Immagini; nuova scheda **Ricerca** (X/Y, testo, margini); la composizione della scheda **Testa** mostra e permette di trascinare frecce, «+», campo e X per ogni verso (`x`/`y` nel blocco del verso).
-- Frecce a sinistra: se il blocco `left` dà loro `x`/`y` ogni freccia si specchia da sola (`SkinDef.OwnArrowPositions`); altrimenti resta la regola storica (blocco specchiato insieme).
+## Quick search (3.2, to be tested on Windows)
+- Search field above the bar, after the arrows: filters as you type (name or file name; separators hidden), "No results", Enter = launch the first, Esc = clear, X to empty. The bar stays non-activatable except when you click to type (`Native.SetActivatable`); the filter resets on closing. In vertical the field rotates with the bar.
+- `skin.json`: new `search` block (`field`, `clear`, `fontSize`, `paddingLeft`, `paddingRight`, `textColor`) with images and positions **for each direction** (`left`, `down`, `up` blocks). Without a field image the skin has no search. `default` skin: 8 placeholders `[left_|down_|up_]search_field.png` / `search_clear.png`.
+- Per-launcher option **"Quick search enabled"** (`searchEnabled`, default yes) in the Launcher tab.
+- Skin editor: "Search: field" and "Search: X" images in the Images tab; new **Search** tab (X/Y, text, margins); the **Head** tab composition shows and lets you drag arrows, "+", field and X for each direction (`x`/`y` in the direction block).
+- Arrows on the left: if the `left` block gives them `x`/`y` each arrow mirrors itself (`SkinDef.OwnArrowPositions`); otherwise the historical rule stays (block mirrored together).
 
-## Correzioni ricerca e robustezza (3.2)
-- **Crash «'0' non è un valore valido per LineHeight»**: succedeva con skin senza immagine del campo (altezza 0). Ora le misure del campo si impostano solo se esiste.
-- La ricerca è **sempre orizzontale con testo dritto** anche nelle barre verticali: campo e X non ruotano più (la barra controruota solo il loro posto); segnaposto `down_`/`up_` ridisegnati dritti, posizioni di default di lato alla barra. In `Skin.Get` in verticale le immagini della ricerca non si ruotano.
-- Caricamento skin a prova di valori sbagliati: `Clean` (null/testo al posto di numeri) e `Sanitize` (intervalli sicuri per scala, margini, righe, dimensioni, ritardi, ricerca...); skin rovinata -> ripiego su `default` (non in modalità editor). Cap/tile del corpo protetti per immagini minuscole. Editor: campo numerico vuoto = predefinito (prima veniva ignorato se non opzionale), NaN/infinito rifiutati.
+## Search fixes and robustness (3.2)
+- **Crash "'0' is not a valid value for LineHeight"**: it happened with skins without a field image (height 0). Now the field measures are set only if it exists.
+- Search is **always horizontal with upright text** even in vertical bars: field and X no longer rotate (the bar counter-rotates only their place); `down_`/`up_` placeholders redrawn upright, default positions beside the bar. In `Skin.Get` in vertical the search images are not rotated.
+- Skin loading proof against wrong values: `Clean` (null/text in place of numbers) and `Sanitize` (safe ranges for scale, margins, rows, sizes, delays, search...); a damaged skin -> fallback to `default` (not in editor mode). Body cap/tile protected for tiny images. Editor: empty numeric field = default (before it was ignored if not optional), NaN/infinity rejected.

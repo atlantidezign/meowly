@@ -2,11 +2,11 @@
 
 | Se vuoi… | Leggi |
 |---|---|
-| usare Meowly (launcher, barre, ricerca, impostazioni, backup) | [GUIDA_UTENTE.md](GUIDA_UTENTE.md) |
-| use Meowly (English guide; both guides are built into the app: Settings → «?» → manual) | [en/USER_GUIDE.md](en/USER_GUIDE.md) |
-| creare o modificare una skin, usare l'editor dei parametri, importare temi | [SKINS.md](SKINS.md) |
+| use Meowly (launchers, bars, search, settings, backup; English, built into the app: Settings → «?» → manual) | [USER_GUIDE.md](USER_GUIDE.md) |
+| usare Meowly (guida in italiano, anch'essa nell'app) | [it/GUIDA_UTENTE.md](it/GUIDA_UTENTE.md) |
+| create or edit a skin, use the parameters editor, import themes (English; italiano: [it/SKINS.md](it/SKINS.md)) | [SKINS.md](SKINS.md) |
 | capire come è fatto il codice (finestre, servizi, configurazione) | [ARCHITETTURA.md](ARCHITETTURA.md) |
-| vedere cosa è cambiato | [CHANGELOG.md](CHANGELOG.md) |
+| see what changed (English; italiano fino al 27/12: [it/CHANGELOG.md](it/CHANGELOG.md)) | [CHANGELOG.md](CHANGELOG.md) |
 | compilare, pubblicare e firmare l'exe | [README.md](../README.md) (Build, Signing) e [ARCHITETTURA.md](ARCHITETTURA.md#pubblicazione-e-firma-dellexe) |
 | la proposta del launcher «Pet» (idea, non ancora implementata) | [PET.md](PET.md) |
 | riprendere il lavoro: decisioni, regole, stato | [STATO.md](STATO.md) |

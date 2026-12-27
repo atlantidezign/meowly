@@ -6,7 +6,7 @@ namespace Meowly.Services;
 
 /// <summary>
 /// Il manuale utente incorporato nell'exe (EmbeddedResource «Manual.&lt;lingua&gt;.md», vedi Meowly.csproj):
-/// italiano da docs/GUIDA_UTENTE.md, inglese da docs/en/GUIDA_UTENTE.md (quando esiste).
+/// italiano da docs/it/GUIDA_UTENTE.md, inglese da docs/USER_GUIDE.md (quando esiste).
 /// Se manca la lingua dell'app si ripiega sull'italiano e lo si segnala.
 /// </summary>
 public static class ManualService

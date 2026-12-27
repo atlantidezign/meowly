@@ -27,7 +27,7 @@ Meowly: launcher WPF .NET 8 per Windows. Più **launcher** (icona-testa trascina
 - File: alone opzionale attorno alle icone in skin (`files.glow`: enabled/color/size/alpha). Editor: alone e sfondo voce stanno nella scheda «Modalità» (gruppo CONTENUTO).
 - Scorrimento (ripetizione freccia, passi rotella) e ritardo tooltip sono preferenze dell'utente in `general.*`, non della skin.
 - Nomi: sempre visibili nei launcher di cartelle, mai nei launcher di file; nessuna opzione utente. Il verticale esiste solo per i launcher di file (decisione 23/12: le cartelle sono solo orizzontali; il tipo è fisso dalla creazione).
-- Documentazione: indice in `docs/README.md`; guida utente `GUIDA_UTENTE.md`, per chi crea skin `SKINS.md`, codice `ARCHITETTURA.md`.
+- Documentazione: indice in `docs/README.md`; guida utente `USER_GUIDE.md` (inglese; originale italiano in `docs/it/GUIDA_UTENTE.md`), per chi crea skin `SKINS.md` (inglese; italiano in `docs/it/`), `CHANGELOG.md` (inglese, nuove voci SEMPRE in inglese), codice `ARCHITETTURA.md`.
 
 ## Script nella radice (22/12)
 `build.cmd [debug|clean]`, `run.cmd [release|exe [debug]]`, `publish.cmd [small] [sign]`. `build.cmd` e `run.cmd` non sono provati su Windows; `publish.cmd` (senza firma) sì, ha prodotto `publish\Meowly.exe`.
@@ -92,7 +92,7 @@ Elenco max 390, impostazioni max 690, elementi min 420, finestra min 980 (`Setti
 
 ## Scheda «?» e manuale in-app (22/12, notte)
 - Scheda «?» (ultima) in `SettingsWindow` = `AboutPanel` + pulsante manuale → `ManualWindow` (indice + `MarkdownRenderer`→FlowDocument). `AboutDialog` rimosso; `AppController.ShowAbout()` apre la scheda 4.
-- Manuali incorporati (csproj, `EmbeddedResource`): `docs/GUIDA_UTENTE.md`→`Manual.it.md`, `docs/en/USER_GUIDE.md`→`Manual.en.md`. Lingua app, fallback italiano con avviso.
+- Manuali incorporati (csproj, `EmbeddedResource`): `docs/it/GUIDA_UTENTE.md`→`Manual.it.md`, `docs/USER_GUIDE.md`→`Manual.en.md`. Lingua app, fallback italiano con avviso.
 - **Regola**: la standby traduzioni vale SOLO per editor skin e ciò che gli è collegato; tutto il resto pubblico (guida, README, scheda «?») è bilingue, inglese predefinito. Il README principale è in inglese; docs/ tecniche solo italiano. Quando cambia la guida italiana, aggiornare anche `docs/en/USER_GUIDE.md`. L'editor non è descritto nella guida in-app.
 - Compila (C#); non provato su Windows (XAML/colori tema, scroll ai titoli).
 
