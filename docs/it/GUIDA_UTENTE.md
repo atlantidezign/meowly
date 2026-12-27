@@ -49,11 +49,6 @@ Si aprono dal tasto destro sull'icona (o dal tray). Le finestre si possono **rid
 
 ## Divisori, separatori e righette: tre cose diverse
 - **Divisori** (Impostazioni → Applicazione): le barre sottili **tra le colonne delle finestre** di Meowly (Impostazioni ed editor delle skin), quelle che trascini per allargare una colonna. Si possono nascondere o cambiare di spessore, opacità e colore. Non c'entrano con le barre dei launcher.
-- **Skin «People»** (nascoste): le skin della categoria People non compaiono negli elenchi finché non le sblocchi con **Ctrl+Maiusc+P** nelle Impostazioni (una volta per tutte). Prima dello sblocco un launcher che ne usa una mostra la skin predefinita.
-- **Editor delle skin** (Ctrl+Maiusc+E nelle Impostazioni, per chi crea skin): se hai modifiche non salvate, prima di cambiare skin, chiudere l'editor o uscire da Meowly compare un avviso: **Salva**, **Non salvare** o **Annulla**.
-  Nell'anteprima di composizione si possono scegliere più elementi (Ctrl/Maiusc+clic, o Maiusc+trascina sullo sfondo; Ctrl+A = tutti) e spostarli insieme; la calamita mostra linee rosa quando i lati o i centri coincidono (Alt = senza calamita); i pulsanti sopra l'anteprima allineano e distribuiscono la selezione. Frecce = 1 px, Maiusc = 10, Ctrl+Maiusc = 50. I pulsanti seguono il corpo quando lo sposti.
-  **Tagli del corpo**: nel grafico dei tagli le linee **verdi con il triangolino sopra** sono l'inizio e la fine del tratto ripetuto; la fine della parte iniziale (oro) e l'inizio della coda (magenta) hanno il triangolino **sotto**. Con «Collega i tagli» restano due linee. Nei campi numerici Ctrl+Maiusc+freccia = ×100.
-  **Pet** (tipo nascosto, si sblocca con Ctrl+Maiusc+E): senza immagini proprie mostra il corpo vero; al passaggio del mouse compare una **maniglia** oltre la coda: trascinala per allungare o accorciare il corpo e provare tagli e ripetizioni. La lunghezza viene ricordata.
 - **Separatori** (launcher di file): elementi che aggiungi tu, con «Aggiungi separatore», per dividere le icone in gruppi; sono una linea verticale dentro la barra.
 - **Righette delle cartelle** (launcher di cartelle): le linee sottili tra una voce e l'altra e tra una colonna e l'altra. Le decide la skin (`separators.*`). La skin può anche dare uno **sfondo colorato** a ogni voce (`folders.background`).
 

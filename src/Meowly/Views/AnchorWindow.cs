@@ -56,13 +56,17 @@ public sealed class AnchorWindow : Window
         SourceInitialized += (_, _) =>
         {
             Native.HideFromAltTab(this);
+#if EDITOR_BUILD
             HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(HotkeyHook);
+#endif
         };
         // Ctrl+Maiusc+E con il mouse sull'icona: Impostazioni + editor skin. La scorciatoia si registra solo mentre il mouse è sull'icona (così non occupa mai la combinazione e non serve il focus)
+#if EDITOR_BUILD
         _img.MouseEnter += (_, _) => HotkeyOn();
         _img.MouseLeave += (_, _) => HotkeyOff();
         Deactivated += (_, _) => { if (!_img.IsMouseOver) HotkeyOff(); };
         Closed += (_, _) => HotkeyOff();
+#endif
         Loaded += (_, _) => { PlaceFromModel(); Native.RaiseTopmost(this); };
         Activated += (_, _) => Native.RaiseTopmost(this);
         LocationChanged += (_, _) => host.Bar.Reposition();
@@ -79,6 +83,7 @@ public sealed class AnchorWindow : Window
         _img.ContextMenuOpening += (_, _) => _img.ContextMenu = BuildMenu(); // ricostruito ogni volta: lingua sempre aggiornata
     }
 
+#if EDITOR_BUILD
     // ---------- scorciatoia Ctrl+Maiusc+E (solo con il mouse sull'icona) ----------
     [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
     [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr hWnd, int id);
@@ -109,6 +114,7 @@ public sealed class AnchorWindow : Window
         }
         return IntPtr.Zero;
     }
+#endif
 
     /// <summary>Rettangolo della testa in unità indipendenti dai pixel.</summary>
     public Rect VisualRect => new(Left, Top, _img.Width, _img.Height);

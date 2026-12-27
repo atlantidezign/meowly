@@ -432,12 +432,9 @@ tools/sign.local.txt
 # Cartelle di lavoro / bozze
 _wip/
 assets/skin/*/_wip/
-# Skin categoria People: solo locali, non distribuite (vedi docs/SKINS.md)
-assets/skin/ale/
-assets/skin/ema/
-assets/skin/mamu/
-assets/skin/matty/
-publish-ale.cmd
+# File locali privati (build completa, note)
+tools/*.local.*
+docs/PRIVATO.md
 stage_cat/
 out_flash/
 

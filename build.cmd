@@ -1,5 +1,5 @@
 @echo off
-rem Meowly - compilazione (senza pubblicare)
+rem Meowly - compilazione (senza pubblicare). Build di sviluppo: tutto acceso (EDITOR_BUILD + PRIVATE_BUILD).
 rem   build.cmd           compila in Release  -> src\Meowly\bin\Release\net8.0-windows\Meowly.exe
 rem   build.cmd debug     compila in Debug    -> src\Meowly\bin\Debug\net8.0-windows\Meowly.exe
 rem   build.cmd clean     pulisce Release e Debug e ricompila da zero in Release

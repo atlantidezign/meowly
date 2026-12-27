@@ -237,10 +237,6 @@ The "Pet" type launcher (unlocked with Ctrl+Shift+E, see [PET.md](PET.md)) shows
 ## Categories (`categories`)
 Optional key at the root of skin.json: list of tags to filter skins in Settings ("Category" combo: All + the existing ones). Example: `"categories": ["Animals", "Cats"]`. Maximum 8 per skin, 24 characters each, duplicates (same case-insensitive) are removed. Without the field the skin appears only in "All". In the editor they are managed as tags ("Categories" row).
 
-**"People" is not distributed:** the folders `ale`, `ema`, `mamu`, `matty` are in `.gitignore` and `publish.cmd` excludes them from the exe (`-p:ExcludePeople=true`; `publish-ale.cmd` (local, not in git) includes them for the personal version); they exist only on the development PC. If they are missing the app works normally.
-
-**"People" is hidden:** skins with the `People` category do not appear in any list (Settings, editor) until **Ctrl+Shift+P** is pressed in Settings (permanent unlock, `general.peopleUnlocked`). Before the unlock a launcher that uses them shows the default skin (the saved name stays). The category does not appear in the README gallery either (`tools/gen_skins_table.py`, constant `HIDDEN`).
-
 ## Complete (`complete`)
 Optional root key: `"complete": true` is a note for skin authors (the skin is complete/publishable). Default `false`, present in every skin. Editor and Skin browser only: it changes nothing in the app.
 

@@ -237,10 +237,6 @@ Il launcher di tipo «Pet» (si sblocca con Ctrl+Maiusc+E, vedi [PET.md](../PET.
 ## Categorie (`categories`)
 Chiave opzionale alla radice dello skin.json: elenco di tag per filtrare le skin nelle Impostazioni (combo «Categoria»: Tutte + quelle esistenti). Esempio: `"categories": ["Animals", "Cats"]`. Massimo 8 per skin, 24 caratteri ciascuna, i doppioni (maiuscole/minuscole uguali) si tolgono. Senza il campo la skin compare solo in «Tutte». Nell'editor si gestiscono a tag (riga «Categorie»).
 
-**«People» non è distribuita:** le cartelle `ale`, `ema`, `mamu`, `matty` sono in `.gitignore` e `publish.cmd` le esclude dall'exe (`-p:ExcludePeople=true`; `publish-ale.cmd` (locale, non in git) le include per la versione personale); esistono solo sul PC di sviluppo. Se mancano l'app funziona normalmente.
-
-**«People» è nascosta:** le skin con la categoria `People` non compaiono in nessun elenco (Impostazioni, editor) finché non si preme **Ctrl+Maiusc+P** nelle Impostazioni (sblocco permanente, `general.peopleUnlocked`). Prima dello sblocco un launcher che le usa mostra la skin predefinita (il nome salvato resta). La categoria non compare nemmeno nella galleria del README (`tools/gen_skins_table.py`, costante `HIDDEN`).
-
 ## Completa (`complete`)
 Chiave opzionale alla radice: `"complete": true` è un'annotazione per chi prepara le skin (completa/pubblicabile). Predefinito `false`, presente in tutte le skin. Solo editor e Skin browser: non cambia nulla nell'app.
 

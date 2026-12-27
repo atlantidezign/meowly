@@ -49,10 +49,6 @@ They open from the right-click menu on the icon (or from the tray). Windows can 
 
 ## Dividers, separators and thin lines: three different things
 - **Dividers** (Settings → Application): the thin bars **between the columns of Meowly's windows** (the Settings window), the ones you drag to widen a column. They can be hidden or changed in thickness, opacity and color. They have nothing to do with the launcher bars.
-- **Skin editor** (Ctrl+Shift+E in Settings, for skin authors): if you have unsaved changes, you are asked before switching skin, closing the editor or quitting Meowly: **Save**, **Don't save** or **Cancel**.
-  In the composition preview you can pick several elements (Ctrl/Shift+click, or Shift+drag on the background; Ctrl+A = all) and move them together; snapping shows pink guide lines when sides or centres line up (hold Alt to turn it off); the buttons above the preview align and distribute the selection. Arrow keys = 1 px, Shift = 10, Ctrl+Shift = 50. Buttons follow the body when you move it.
-  **Body cuts**: in the cuts chart the **green lines with the triangle on top** are the start and end of the repeated section; the end of the first part (gold) and the start of the tail (magenta) have the triangle **below**. With "Link the cuts" only two lines remain. In number fields Ctrl+Shift+arrow = ×100.
-  **Pet** (hidden type, unlocked with Ctrl+Shift+E): with no images of its own it shows the real body; hovering shows a **handle** past the tail: drag it to lengthen or shorten the body and test cuts and repetitions. The length is remembered.
 - **Separators** (files launchers): items you add yourself with "Add separator", to split icons into groups; they are a vertical line inside the bar.
 - **Folder thin lines** (folders launchers): the thin lines between one entry and the next and between one column and the next. The skin decides them (`separators.*`). The skin can also give each entry a **colored background** (`folders.background`).
 

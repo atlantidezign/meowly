@@ -1,3 +1,4 @@
+#if EDITOR_BUILD
 using System;
 using System.Windows;
 using System.Windows.Controls;
@@ -258,3 +259,4 @@ public sealed class CutPreview : Border
         _info.SetResourceReference(TextBlock.ForegroundProperty, "ThemeSub");
     }
 }
+#endif

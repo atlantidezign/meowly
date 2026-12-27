@@ -1,3 +1,4 @@
+#if EDITOR_BUILD
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -322,3 +323,35 @@ public static partial class SkinService
         catch { return null; }
     }
 }
+#else
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json.Nodes;
+
+namespace Meowly.Services;
+
+/// <summary>Build normale: solo il minimo che serve al resto del servizio (categorie delle skin); gli strumenti di gestione sono solo nella build ale.</summary>
+public sealed class SkinMeta
+{
+    public List<string> Categories = new();
+}
+
+public static partial class SkinService
+{
+    static string[] BuiltInIds() => (_available ??= Discover()).ToArray();
+    static string BinaryId(string id) => id;
+
+    static SkinMeta MetaOf(string id)
+    {
+        var m = new SkinMeta();
+        try
+        {
+            if (Lower(ReadEmbedded(id))["categories"] is JsonArray a)
+                m.Categories = NormCategories(a.Select(n => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null));
+        }
+        catch { }
+        return m;
+    }
+}
+#endif

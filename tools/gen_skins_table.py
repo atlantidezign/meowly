@@ -17,7 +17,7 @@ HEAD_WIDTH = 130   # px; heads are ~500-680 px wide, so this is roughly 20-25%
 COLUMNS = 6
 FALLBACK = "Other"  # skins without "categories"
 BASE = "Base"      # shown first
-HIDDEN = {"people"}  # categories of skins that are hidden in the app until unlocked (Ctrl+Shift+P): not shown in the public gallery
+HIDDEN = set(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hidden.local.txt")).read().lower().split()) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hidden.local.txt")) else set()  # categories left out of the public gallery (local, untracked list)
 
 
 def load():

@@ -19,6 +19,20 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
+  <!-- EDITOR_BUILD: strumenti per chi crea skin (editor, skin browser, Pet). PRIVATE_BUILD: contenuti privati (solo build locale).
+       Entrambi attivi di default (build.cmd, run.cmd, IDE); gli script publish*.cmd li impostano con -p:EditorBuild=... -p:PrivateBuild=...
+       Senza il simbolo il relativo codice non viene nemmeno compilato. -->
+  <PropertyGroup>
+    <EditorBuild Condition="'$(EditorBuild)'==''">true</EditorBuild>
+    <PrivateBuild Condition="'$(PrivateBuild)'==''">true</PrivateBuild>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(EditorBuild)'=='true'">
+    <DefineConstants>$(DefineConstants);EDITOR_BUILD</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(PrivateBuild)'=='true'">
+    <DefineConstants>$(DefineConstants);PRIVATE_BUILD</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
   </ItemGroup>
@@ -35,10 +49,11 @@
     <EmbeddedResource Include="..\..\docs\USER_GUIDE.md" LogicalName="Manual.en.md" Condition="Exists('..\..\docs\USER_GUIDE.md')" />
   </ItemGroup>
 
-  <!-- skin categoria People (Ale, Ema, Mamu, Matty): non distribuite. publish.cmd passa -p:ExcludePeople=true;
-       in sviluppo (build/run) restano incluse se le cartelle esistono. L'app funziona anche senza queste cartelle. -->
-  <ItemGroup Condition="'$(ExcludePeople)'=='true'">
-    <Resource Remove="..\..\assets\skin\ale\*;..\..\assets\skin\ema\*;..\..\assets\skin\mamu\*;..\..\assets\skin\matty\*" />
+  <!-- Contenuti privati: l'elenco delle cartelle (PrivateSkins, separate da ;) sta in un file locale non tracciato. Senza PrivateBuild non entrano nel pacchetto. -->
+  <Import Project="..\..\tools\private.local.props" Condition="Exists('..\..\tools\private.local.props')" />
+  <ItemGroup Condition="'$(PrivateBuild)'=='false' And '$(PrivateSkins)'!=''">
+    <PrivateSkinDir Include="$(PrivateSkins)" />
+    <Resource Remove="..\..\assets\skin\%(PrivateSkinDir.Identity)\*" />
   </ItemGroup>
 
 </Project>

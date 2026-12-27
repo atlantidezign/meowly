@@ -189,7 +189,7 @@ public sealed class AppController : IDisposable
         ConfigService.RequestSave();
     }
 
-    /// <summary>Le skin «People» sono state sbloccate: i launcher che le usano le mostrano, le Impostazioni ricostruiscono gli elenchi.</summary>
+    /// <summary>Le skin nascoste sono state sbloccate: i launcher che le usano le mostrano, le Impostazioni ricostruiscono gli elenchi.</summary>
     public void SkinsUnlocked()
     {
         foreach (var h in Hosts) h.ApplySkin();
@@ -263,11 +263,13 @@ public sealed class AppController : IDisposable
     }
 
     /// <summary>Ctrl+Maiusc+E con il mouse sull'icona di un launcher: apre le Impostazioni su quel launcher e subito l'editor delle skin.</summary>
+#if EDITOR_BUILD
     public void ShowEditor(LauncherHost host)
     {
         ShowSettings(0, host);
         _settings?.OpenEditor();
     }
+#endif
 
     /// <summary>Con le Impostazioni aperte i launcher mostrano il loro numero (come nella lista); il selezionato è evidenziato.</summary>
     public void ShowBadges(int selected)
@@ -284,7 +286,9 @@ public sealed class AppController : IDisposable
 
     public void Exit()
     {
+#if EDITOR_BUILD
         if (!Views.SkinEditorWindow.ConfirmClose()) return;   // modifiche non salvate nell'editor skin: l'utente può annullare l'uscita
+#endif
         ConfigService.Save();
         Application.Current.Shutdown();
     }

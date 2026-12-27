@@ -331,12 +331,18 @@ public static partial class SkinService
     public static string[] Available => BuiltInIds().Concat(Runtime.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase)).ToArray();
     static string[]? _available;
 
-    /// <summary>Categoria nascosta finché non si sblocca (Ctrl+Maiusc+P nelle Impostazioni, <c>general.peopleUnlocked</c>).</summary>
+    /// <summary>Categoria nascosta finché non si sblocca (solo la build privata le mostra).</summary>
     public const string HiddenCategory = "People";
-    /// <summary>Le skin «People» sono sbloccate; lo imposta la configurazione.</summary>
-    public static bool PeopleUnlocked { get; set; }
+    /// <summary>Le skin nascoste sono sbloccate.</summary>
+#if PRIVATE_BUILD
+    /// <summary>Build privata: le skin nascoste sono sempre sbloccate (il valore salvato in config è ignorato).</summary>
+    public static bool PeopleUnlocked { get => true; set { } }
+#else
+    /// <summary>Build senza contenuti privati: le skin nascoste non sono sbloccabili (restano nascoste, e comunque non sono incluse).</summary>
+    public static bool PeopleUnlocked { get => false; set { } }
+#endif
 
-    /// <summary>La skin è nascosta (categoria «People» non sbloccata).</summary>
+    /// <summary>La skin è nascosta (categoria nascosta non sbloccata).</summary>
     public static bool IsHidden(string id)
         => !PeopleUnlocked && RawCategories(id).Contains(HiddenCategory, StringComparer.OrdinalIgnoreCase);
 

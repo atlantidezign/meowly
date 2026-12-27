@@ -1,3 +1,4 @@
+#if EDITOR_BUILD
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -625,3 +626,4 @@ public sealed class ComposePreview : Border
         _info.SetResourceReference(TextBlock.ForegroundProperty, "ThemeSub");
     }
 }
+#endif

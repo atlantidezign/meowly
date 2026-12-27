@@ -18,8 +18,8 @@
 - **Tre barre con etichetta**: **Filtri** (ricerca in cartella/nome/categorie, categoria, realistic, completa, origine, solo modificate) - **Selezione** (seleziona tutte in elenco / deseleziona tutte, scegli una categoria e seleziona/deseleziona le righe in elenco che l'hanno; non cambia dati) - **Modifica selezionati** (realistic sì/no, completa sì/no, aggiungi/togli categoria: cambiano le celle, poi Applica come sempre; poi la procedura e, in fondo, Applica modificate / Annulla tutto).
 - **Procedura «Copia verso base negli altri 3»**: per le skin selezionate (mai la predefinita né le righe in sola lettura), dopo conferma copia il verso base (radice dello skin.json) in `left`, `down` e `up`, con la logica del «Copia questo verso in… > Tutti gli altri versi» dell'editor (chiavi degli scostamenti convertite). **Scrive subito su disco**, non passa da Applica. `SkinService.CopyBaseToVerses`; `NotVerse` e `ConvertOffsets` dell'editor ora `internal`, e `NotVerse` esclude anche `realistic`, `complete`, `test` (non finiscono mai nei blocchi dei versi). Compile check: 0 errori; da provare su Windows (aspetto delle barre, altezza righe, la copia su file veri).
 
-## Campo `complete` e `realistic` per le People (27/12)
-- **Richiesta**: `realistic` vale true anche per le quattro People (ale, ema, mamu, matty: ora 22 skin); e un secondo booleano su ogni skin per annotare che è completa/pubblicabile.
+## Campi `complete` e `realistic` (27/12)
+- **Richiesta**: `realistic` vale true anche per altre quattro skin; e un secondo booleano su ogni skin per annotare che è completa/pubblicabile.
 - **Campo `complete`**: chiave opzionale alla radice dello `skin.json` (`"complete": false` di default), aggiunta a tutte le 123 skin subito dopo `realistic`. `SkinDef.Complete`, `SkinMeta.Complete`, `SkinService.SetComplete`. **Solo editor/Skin browser** (non nell'app normale): casella nell'editor sotto `realistic`; nel browser colonna «Completa» (casella modificabile, ordinabile, con filtro «Completa: tutte / solo complete / non complete», inclusa nel riepilogo e in Applica/Annulla). Compile check: 0 errori; da provare su Windows.
 
 ## Skin browser e campo `realistic` (27/12)
@@ -34,41 +34,28 @@
 - **Codice**: `Services/SkinService.Admin.cs` (nuovo, `SkinService` è diventata `partial`: `MetaOf`, `ApplyMeta`, `CheckFolder`, `WhyReadOnly`, `ThumbBytes`…), `Views/SkinBrowserWindow.cs` (nuovo), `SkinEditorWindow` (`IsOpenOn`, casella realistic, pulsante, Ctrl+Maiusc+B), `SettingsWindow` (pulsante, scorciatoia), `AppController.SkinRenamed`, `Loc` (chiavi `sb.*` it/en). Compile check C#: 0 errori. **Non verificabile senza Windows**: aspetto e layout della finestra nei due temi, miniature, la rinomina reale delle cartelle (cartelle bloccate, antivirus), l'alias dopo una rinomina. Da provare su Windows.
 
 ## 37 nuove skin da `_wip/work/todo`, nuova categoria «TV» (27/12)
-- Stessa procedura dei lotti precedenti (file e `skin.json` da `ale`, geometria da ritoccare con l'editor). Animals: Lab. Comics (prova): 15 skin. Games (prova): GTA F, GTA M, Halo. TV (nuova, prova): A-Team, Caprica, Fletcher, Ken, KITT, Mac, Magnum, Ralph, Roma, Star Trek, X-Files (18 skin). Galleria del README rigenerata: 119 skin.
+- Stessa procedura dei lotti precedenti (file e `skin.json` da una skin esistente, geometria da ritoccare con l'editor). Animals: Lab. Comics (prova): 15 skin. Games (prova): GTA F, GTA M, Halo. TV (nuova, prova): A-Team, Caprica, Fletcher, Ken, KITT, Mac, Magnum, Ralph, Roma, Star Trek, X-Files (18 skin). Galleria del README rigenerata: 119 skin.
 
 ## Disclaimer nel README (27/12)
 - **Richiesta**: nel README principale (inglese) nuova sezione breve «Disclaimer», prima di «Build»: progetto senza scopo di lucro; le skin che somigliano a personaggi di fumetti, cartoni, videogiochi ecc. sono un omaggio da fan; se si ritiene che violino un copyright basta scrivere a atlantidezign@gmail.com indicando nell'oggetto che è una segnalazione di copyright, e verranno rimosse. Solo documentazione, niente codice.
-
-## Skin People fuori dalla distribuzione (27/12)
-- **Richiesta**: le skin People (Ale, Ema, Mamu, Matty) erano solo nascoste, ma i file restavano nell'app: chiunque poteva vederli. Ora **non vengono distribuite**.
-- **Repo**: `.gitignore` ignora `assets/skin/ale/`, `ema/`, `mamu/`, `matty/`. Erano già tracciate (40 file): per toglierle dal repo serve **`git rm -r --cached assets/skin/ale assets/skin/ema assets/skin/mamu assets/skin/matty`** (restano sul disco). Restano comunque nella cronologia git passata.
-- **Pacchetto**: `Meowly.csproj` rimuove quelle cartelle dalle risorse quando `ExcludePeople=true`; `publish.cmd` lo passa **per default** (release pubblica); **`publish-ale.cmd`** (file locale, in `.gitignore`) fa la versione personale con le People incluse (stesse opzioni `small`/`sign`; imposta `MEOWLY_INCLUDE_PEOPLE` e chiama `publish.cmd`). `build.cmd`/`run.cmd` le includono ancora se le cartelle esistono (sviluppo).
-- **Senza cartelle**: nessun cambio al codice; il glob delle risorse non trova nulla e le People restano sbloccabili (Ctrl+Maiusc+P) solo dove le skin esistono. Un config con skin People mostra la predefinita. Nessun riferimento ai nomi nel codice. Non compilato su Windows: da provare un `publish.cmd` e verificare che l'exe non contenga le People.
-
-## Skin «People» nascoste fino allo sblocco (26/12)
-- **Richiesta**: le skin della categoria **People** (Ale, Ema, Mamu, Matty) sono nascoste finché non vengono sbloccate **una volta per tutte**.
-- **Sblocco**: **Ctrl+Maiusc+P** nelle Impostazioni (come Ctrl+Maiusc+E per l'editor/Pet). Imposta `general.peopleUnlocked = true` nel config (persistente, anche a mano) e mostra un avviso; un secondo Ctrl+Maiusc+P dice solo che è già sbloccato. Subito dopo launcher ed elenchi si ricostruiscono.
-- **Finché sono bloccate**: non compaiono né nella combo «Aspetto» del launcher, né nell'elenco della scheda Skin, né nell'editor delle skin, e la categoria «People» sparisce dalla combo «Categoria». Il nome della skin salvato nel config **non viene toccato**: un launcher che usa una skin People (config scritto a mano, importato o di prima) mostra la skin predefinita finché è bloccato, e torna alla sua dopo lo sblocco.
-- **Codice**: `AppConfig.General.PeopleUnlocked`; `SkinService.PeopleUnlocked`, `HiddenCategory`, `IsHidden`, `Visible` (al posto di `Available` in tutti gli elenchi), `Effective` (usata da `Get`); `AppController.SkinsUnlocked`. Compila (check C#); da provare su Windows.
-- **README pubblico**: `tools/gen_skins_table.py` salta le skin nascoste (`HIDDEN = {"people"}`): la categoria People **non compare** nella galleria (ora 82 skin). Il resto della galleria non cambia.
 
 ## Galleria delle skin nel README (26/12)
 - **Richiesta**: nel README principale (inglese) un paragrafo «Skins (N skins)» con tabella divisa per categoria: testa ridotta (~25%) e nome sotto.
 - Nuovo `tools/gen_skins_table.py` (Python 3, solo libreria standard): legge `name` e `categories` da ogni `assets/skin/*/skin.json` e la `head.png`, e riscrive il blocco tra `<!-- SKINS:START -->` e `<!-- SKINS:END -->` del README (titolo con il conteggio, una tabella HTML per categoria, 6 colonne, testa a 130 px). Le skin senza `categories` finiscono in «Other». Incluse anche le skin di prova.
 - **Da rieseguire** (`python tools/gen_skins_table.py`) ogni volta che si aggiunge, rinomina o ricategorizza una skin; `--check` verifica soltanto (esce con 1 se il README è vecchio). Non toccare a mano il blocco generato.
-- Prima generazione: 86 skin (Animals 63, Comics 7, Games 5, People 5, Special 1, Other 5). Non è codice dell'app: niente da compilare.
-- **Aggiornamento (26/12)**: categoria **Base** (prima nel README) per Capy, Corgy, Meow, Mukky e Tricy (`categories` nei loro skin.json); skin «Glassy» rinominata «Gummy» (nome e cartella `assets/skin/gummy`, nessun altro riferimento nel codice). Lara spostata da People a **Games**. Galleria rigenerata: 86 skin.
+- Prima generazione: 86 skin (Animals 63, Comics 7, Games 5, Special 1, Other 5). Non è codice dell'app: niente da compilare.
+- **Aggiornamento (26/12)**: categoria **Base** (prima nel README) per Capy, Corgy, Meow, Mukky e Tricy (`categories` nei loro skin.json); skin «Glassy» rinominata «Gummy» (nome e cartella `assets/skin/gummy`, nessun altro riferimento nel codice). Lara spostata in **Games**. Galleria rigenerata: 86 skin.
 
 ## Altre 8 skin animali da `_wip/work/todo` (26/12)
-- Stesso procedimento (base `ale`, geometria da ritoccare con l'editor), categoria **Animals**, non di prova: Alien, Cavia, Ciwa, Dodo, Gyra, Indy, Spider, Yeti.
+- Stesso procedimento (base una skin esistente, geometria da ritoccare con l'editor), categoria **Animals**, non di prova: Alien, Cavia, Ciwa, Dodo, Gyra, Indy, Spider, Yeti.
 
 ## Altre 6 skin da `_wip/work/todo` (26/12)
-- Create da coppie `NOME_body.png`/`NOME_head.png` come la tornata precedente (file e `skin.json` presi da `ale`, geometria da ritoccare con l'editor). Tutte di prova.
+- Create da coppie `NOME_body.png`/`NOME_head.png` come la tornata precedente (file e `skin.json` presi da una skin esistente, geometria da ritoccare con l'editor). Tutte di prova.
 - **Comics**: Goldrake, Great Mazinger, Jeeg, Mazinger Z, Video Girl Ai. **Games**: Sakai.
 - La skin «Doraemon1» (tornata precedente) ora è l'unica Doraemon: nome visibile «Doraemon» (la cartella era già `doraemon`, nessun riferimento da cambiare).
 
 ## Nuove skin da `_wip/work/todo` (26/12)
-- 16 nuove skin create da coppie `NOME_body.png`/`NOME_head.png`: cartella `assets/skin/NOME/` con `head.png` e `body.png` (rinominati), più gli altri file e lo `skin.json` presi da `assets/skin/ale` (nome, categoria e flag di prova aggiornati; geometria e posizioni di `ale` da ritoccare con l'editor per ogni skin).
+- 16 nuove skin create da coppie `NOME_body.png`/`NOME_head.png`: cartella `assets/skin/NOME/` con `head.png` e `body.png` (rinominati), più gli altri file e lo `skin.json` presi da an existing skin (nome, categoria e flag di prova aggiornati; geometria e posizioni della skin base da ritoccare con l'editor per ogni skin).
 - **Animals** (non di prova): Bassot, Coccy, Gray, Gufy, Orsy, Polar, Quack, Riccio, Scimmy, Scotty.
 - **Comics** (prova): Doraemon1, Doraemon2, Mazy. **Games** (prova): Aloy, Kratos. **Special** (prova): Glassy.
 
@@ -142,7 +129,7 @@
 - Compila nel controllo C# (0 errori), **da provare su Windows**.
 
 ## Teste spostate all'avvio, seconda parte: tolleranza e limiti ai bordi (23/12, sera)
-- Dopo la prima correzione restava spostata l'ultima testa (Matty): era a ~1472 px, 16 px dentro la testa precedente (le immagini hanno margini trasparenti, il corpo visibile non si toccava) e la regola la spostava di 152 px. `PlaceAvoiding` ora considera una sovrapposizione solo se il **centro** della testa (metà larghezza e altezza al centro) cade dentro un'altra testa; prima bastavano 6 px di bordo.
+- Dopo la prima correzione restava spostata l'ultima testa: era a ~1472 px, 16 px dentro la testa precedente (le immagini hanno margini trasparenti, il corpo visibile non si toccava) e la regola la spostava di 152 px. `PlaceAvoiding` ora considera una sovrapposizione solo se il **centro** della testa (metà larghezza e altezza al centro) cade dentro un'altra testa; prima bastavano 6 px di bordo.
 - `Clamp` (limite dell'icona all'area di lavoro) misura anch'esso la testa e non la finestra: vicino al bordo destro non scatta più 22 px prima.
 - Da provare su Windows; non compilato.
 

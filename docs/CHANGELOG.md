@@ -2,6 +2,11 @@
 
 **Version 1.0.0** (first public release; numbering restarts here). The v2.x, v3.x and 3.2 labels further down are internal development numbers: everything listed folds into 1.0.0. Features not yet tried on Windows are marked "to be tested". Dates are day/month (2026).
 
+## Editing tools only in dedicated builds (27 Dec)
+- **Request**: two kinds of users: those who only use the app, and those who also create skins.
+- **Now**: compile symbol `EDITOR_BUILD` (csproj `EditorBuild`, on by default for build.cmd / run.cmd / IDE): skin editor, skin browser, composition/cut previews, skin admin service, the Ctrl+Shift+E / B shortcuts and the Pet launcher type. `publish.cmd` = normal build (none of it); `publish-editor.cmd` = for skin authors. Without the symbol the code is not even compiled. Compile check with every combination: 0 errors; XAML/resources and the .cmd scripts not verifiable here, to be tried on Windows.
+- Public guides no longer mention the hidden tools; the removed text and the build notes are in docs/STRUMENTI_EDITOR.md.
+
 ## README: skins are not final (27 Dec)
 - **Request**: a notice in the skins section. Added right under the generated gallery (outside the `SKINS:START/END` block, so `tools/gen_skins_table.py` does not overwrite it): all skins are not final and may still change during development. Not app code.
 
@@ -18,8 +23,8 @@
 - **Three labelled bars**: **Filters** (search in folder/name/categories, category, realistic, complete, origin, modified only) - **Selection** (select all listed / deselect all, pick a category and select/deselect the listed rows that have it; changes no data) - **Edit selected** (realistic yes/no, complete yes/no, add/remove category: they change the cells, then Apply as usual; then the procedure and Apply modified / Revert all at the end).
 - **Procedure "Copy base verse to the other 3"**: for the selected skins (never the default skin, nor read-only rows), after confirmation copies the base verse (root of skin.json) into `left`, `down` and `up`, with the same logic as the editor's "Copy this verse to... > All other verses" (offset keys converted). **It writes to disk immediately**, it does not go through Apply. `SkinService.CopyBaseToVerses`; `NotVerse` and `ConvertOffsets` of the editor are now `internal`, and `NotVerse` also excludes `realistic`, `complete`, `test` (they are never copied into verse blocks). Compile check: 0 errors; to be tried on Windows (look of the bars, row height, the copy on real files).
 
-## Field `complete` and `realistic` for People (27 Dec)
-- **Request**: `realistic` is also true for the four People skins (ale, ema, mamu, matty: 22 skins now); and a second boolean on every skin, to note that a skin is complete/publishable.
+## Fields `complete` and `realistic` (27 Dec)
+- **Request**: `realistic` is also true for four more skins; and a second boolean on every skin, to note that a skin is complete/publishable.
 - **Field `complete`**: optional root key of `skin.json` (`"complete": false` by default), added to all 123 skins right after `realistic`. `SkinDef.Complete`, `SkinMeta.Complete`, `SkinService.SetComplete`. **Editor/Skin browser only** (not in the normal app UI): checkbox in the editor under `realistic`, and in the browser a "Complete" column (editable checkbox, sortable, with its own filter "Complete: all / only / not", included in the change summary and in Apply/Revert). Compile check: 0 errors; to be tried on Windows.
 
 ## Skin browser and `realistic` field (27 Dec)
@@ -34,7 +39,7 @@
 - **Code**: `Services/SkinService.Admin.cs` (new, `SkinService` became `partial`: `MetaOf`, `ApplyMeta`, `CheckFolder`, `WhyReadOnly`, `ThumbBytes`...), `Views/SkinBrowserWindow.cs` (new), `SkinEditorWindow` (`IsOpenOn`, realistic checkbox, button, Ctrl+Shift+B), `SettingsWindow` (button, shortcut), `AppController.SkinRenamed`, `Loc` (`sb.*` keys it/en). C# compile check: 0 errors. **Not verifiable without Windows**: layout/look of the window in both themes, thumbnails, the folder rename on real disk (locked folders, antivirus), the alias after a rename. To be tried on Windows.
 
 ## 37 more skins from `_wip/work/todo`, new "TV" category (27 Dec)
-- Same procedure as the previous batches: one folder per `NAME_head.png`/`NAME_body.png` pair, with the other files and the `skin.json` taken from `ale` (geometry still to be tuned with the editor). The category comes from the source subfolder.
+- Same procedure as the previous batches: one folder per `NAME_head.png`/`NAME_body.png` pair, with the other files and the `skin.json` taken from an existing skin (geometry still to be tuned with the editor). The category comes from the source subfolder.
 - **Animals** (not test): Lab. **Comics** (test): Alby, Ary, Catty, Dylan, Garfy, Goku, Holly, Martin, Naruto, One Piece, Snoopy, Tex, Toty, Zagor, Zero. **Games** (test): GTA F, GTA M, Halo.
 - **TV** (new category, test): A-Team (Bar, Han, Mur, Tem), Caprica, Fletcher, Ken, KITT, Mac, Magnum, Ralph, Roma (Dandy, Freddo, Liba), Star Trek (Kirk, Spock), X-Files (Molder, Scully). Folder ids use hyphens (`ateam-bar`, `xfiles-scully`).
 - README gallery regenerated (`tools/gen_skins_table.py`): 119 skins. Not app code: nothing to compile.
@@ -47,36 +52,23 @@
 ## Disclaimer in the README (27 Dec)
 - **Request**: the main README (English) gets a short new "Disclaimer" section, before "Build": non-profit project; skins that resemble characters from comics, cartoons, video games etc. are a fan tribute; if you believe they violate a copyright, write to atlantidezign@gmail.com with a subject line saying it is a copyright report, and they will be removed. Documentation only, no code.
 
-## People skins left out of the distribution (27 Dec)
-- **Request**: the People skins (Ale, Ema, Mamu, Matty) were only hidden, but the files stayed inside the app: anyone could see them. They are now **not distributed**.
-- **Repo**: `.gitignore` ignores `assets/skin/ale/`, `ema/`, `mamu/`, `matty/`. They were already tracked (40 files): to take them out of the repo you need **`git rm -r --cached assets/skin/ale assets/skin/ema assets/skin/mamu assets/skin/matty`** (they stay on disk). They remain in past git history anyway.
-- **Package**: `Meowly.csproj` removes those folders from the resources when `ExcludePeople=true`; `publish.cmd` passes it **by default** (public release); **`publish-ale.cmd`** (local file, in `.gitignore`) builds the personal version with People included (same `small`/`sign` options; it sets `MEOWLY_INCLUDE_PEOPLE` and calls `publish.cmd`). `build.cmd`/`run.cmd` still include them if the folders exist (development).
-- **Without the folders**: no code change; the resource glob finds nothing and People can be unlocked (Ctrl+Shift+P) only where the skins exist. A config using a People skin shows the default one. No name references in the code. Not built on Windows: try a `publish.cmd` and check that the exe does not contain People.
-
-## "People" skins hidden until unlocked (26 Dec)
-- **Request**: skins in the **People** category (Ale, Ema, Mamu, Matty) are hidden until they are unlocked **once and for all**.
-- **Unlock**: **Ctrl+Shift+P** in Settings (like Ctrl+Shift+E for the editor/Pet). It sets `general.peopleUnlocked = true` in the config (persistent, can also be set by hand) and shows a notice; a second Ctrl+Shift+P only says it is already unlocked. Right after, launchers and lists are rebuilt.
-- **While locked**: they appear neither in the launcher's "Look" combo, nor in the Skin tab list, nor in the skin editor, and the "People" category disappears from the "Category" combo. The skin name saved in the config **is not touched**: a launcher using a People skin (hand-written config, imported, or from before) shows the default skin while locked, and returns to its own after unlocking.
-- **Code**: `AppConfig.General.PeopleUnlocked`; `SkinService.PeopleUnlocked`, `HiddenCategory`, `IsHidden`, `Visible` (replaces `Available` in all lists), `Effective` (used by `Get`); `AppController.SkinsUnlocked`. Compiles (C# check); to be tested on Windows.
-- **Public README**: `tools/gen_skins_table.py` skips hidden skins (`HIDDEN = {"people"}`): the People category **does not appear** in the gallery (now 82 skins). The rest of the gallery is unchanged.
-
 ## Skin gallery in the README (26 Dec)
 - **Request**: in the main README (English) a "Skins (N skins)" paragraph with a table split by category: reduced head (~25%) and name below.
 - New `tools/gen_skins_table.py` (Python 3, standard library only): reads `name` and `categories` from every `assets/skin/*/skin.json` and the `head.png`, and rewrites the block between `<!-- SKINS:START -->` and `<!-- SKINS:END -->` in the README (title with the count, one HTML table per category, 6 columns, head at 130 px). Skins without `categories` go under "Other". Test skins are included too.
 - **Re-run it** (`python tools/gen_skins_table.py`) every time a skin is added, renamed or recategorised; `--check` only verifies (exits with 1 if the README is stale). Do not edit the generated block by hand.
-- First generation: 86 skins (Animals 63, Comics 7, Games 5, People 5, Special 1, Other 5). Not app code: nothing to compile.
-- **Update (26 Dec)**: **Base** category (first in the README) for Capy, Corgy, Meow, Mukky and Tricy (`categories` in their skin.json); the "Glassy" skin renamed "Gummy" (name and folder `assets/skin/gummy`, no other reference in the code). Lara moved from People to **Games**. Gallery regenerated: 86 skins.
+- First generation: 86 skins (Animals 63, Comics 7, Games 5, Special 1, Other 5). Not app code: nothing to compile.
+- **Update (26 Dec)**: **Base** category (first in the README) for Capy, Corgy, Meow, Mukky and Tricy (`categories` in their skin.json); the "Glassy" skin renamed "Gummy" (name and folder `assets/skin/gummy`, no other reference in the code). Lara moved to **Games**. Gallery regenerated: 86 skins.
 
 ## 8 more animal skins from `_wip/work/todo` (26 Dec)
-- Same procedure (based on `ale`, geometry to be tuned with the editor), **Animals** category, not test skins: Alien, Cavia, Ciwa, Dodo, Gyra, Indy, Spider, Yeti.
+- Same procedure (based on an existing skin, geometry to be tuned with the editor), **Animals** category, not test skins: Alien, Cavia, Ciwa, Dodo, Gyra, Indy, Spider, Yeti.
 
 ## 6 more skins from `_wip/work/todo` (26 Dec)
-- Created from `NAME_body.png`/`NAME_head.png` pairs like the previous batch (files and `skin.json` taken from `ale`, geometry to be tuned with the editor). All are test skins.
+- Created from `NAME_body.png`/`NAME_head.png` pairs like the previous batch (files and `skin.json` taken from an existing skin, geometry to be tuned with the editor). All are test skins.
 - **Comics**: Goldrake, Great Mazinger, Jeeg, Mazinger Z, Video Girl Ai. **Games**: Sakai.
 - The "Doraemon1" skin (previous batch) is now the only Doraemon: visible name "Doraemon" (the folder was already `doraemon`, no references to change).
 
 ## New skins from `_wip/work/todo` (26 Dec)
-- 16 new skins created from `NAME_body.png`/`NAME_head.png` pairs: folder `assets/skin/NAME/` with `head.png` and `body.png` (renamed), plus the other files and the `skin.json` taken from `assets/skin/ale` (name, category and test flag updated; the geometry and positions from `ale` still to be tuned with the editor for each skin).
+- 16 new skins created from `NAME_body.png`/`NAME_head.png` pairs: folder `assets/skin/NAME/` with `head.png` and `body.png` (renamed), plus the other files and the `skin.json` taken from an existing skin (name, category and test flag updated; the geometry and positions of the base skin still to be tuned with the editor for each skin).
 - **Animals** (not test): Bassot, Coccy, Gray, Gufy, Orsy, Polar, Quack, Riccio, Scimmy, Scotty.
 - **Comics** (test): Doraemon1, Doraemon2, Mazy. **Games** (test): Aloy, Kratos. **Special** (test): Glassy.
 
@@ -150,7 +142,7 @@
 - Compiles in the C# check (0 errors), **to be tested on Windows**.
 
 ## Heads moved at startup, part two: tolerance and edge limits (23 Dec, evening)
-- After the first fix the last head (Matty) was still being moved: it was at ~1472 px, 16 px inside the previous head (the images have transparent margins, the visible body did not touch) and the rule moved it by 152 px. `PlaceAvoiding` now counts an overlap only if the **centre** of the head (half width and height at the centre) falls inside another head; before, 6 px of border were enough.
+- After the first fix the last head was still being moved: it was at ~1472 px, 16 px inside the previous head (the images have transparent margins, the visible body did not touch) and the rule moved it by 152 px. `PlaceAvoiding` now counts an overlap only if the **centre** of the head (half width and height at the centre) falls inside another head; before, 6 px of border were enough.
 - `Clamp` (icon limit to the work area) also measures the head and not the window: near the right edge it no longer kicks in 22 px early.
 - To be tested on Windows; not compiled.
 

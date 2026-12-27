@@ -51,7 +51,7 @@ public class GeneralConfig
     public int TooltipDelayMs { get; set; } = 120;
     /// <summary>Il tipo di launcher «Pet» è sbloccato (si sblocca con Ctrl+Maiusc+E nelle Impostazioni): solo allora compare nella scelta del tipo di un nuovo launcher.</summary>
     public bool PetUnlocked { get; set; } = false;
-    /// <summary>Le skin della categoria «People» sono sbloccate (Ctrl+Maiusc+P nelle Impostazioni): finché è falso restano nascoste in ogni elenco e un launcher che le usa mostra la skin predefinita.</summary>
+    /// <summary>Le skin della categoria nascosta sono sbloccate (obsoleto: ignorato): finché è falso restano nascoste in ogni elenco e un launcher che le usa mostra la skin predefinita.</summary>
     public bool PeopleUnlocked { get; set; } = false;
 }
 

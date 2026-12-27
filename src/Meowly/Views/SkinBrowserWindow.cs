@@ -1,3 +1,4 @@
+#if EDITOR_BUILD
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -725,3 +726,4 @@ public sealed class SkinBrowserWindow : Window
         base.OnClosing(e);
     }
 }
+#endif

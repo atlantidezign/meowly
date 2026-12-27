@@ -51,13 +51,13 @@ public sealed class SettingsWindow : Window
         SizeChanged += (_, _) => SaveBounds();
         Content = _tabs;
         // strumento nascosto per chi prepara le skin: editor dei parametri (Ctrl+Maiusc+E)
+#if EDITOR_BUILD
         PreviewKeyDown += (_, e) =>
         {
-            if (e.Key == System.Windows.Input.Key.P && (System.Windows.Input.Keyboard.Modifiers & (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift)) == (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift))
-            { UnlockPeople(); e.Handled = true; }
             if (e.Key == System.Windows.Input.Key.E && (System.Windows.Input.Keyboard.Modifiers & (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift)) == (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift))
             { OpenEditor(); e.Handled = true; }
         };
+#endif
         ReloadAll();
     }
 
@@ -170,7 +170,7 @@ public sealed class SettingsWindow : Window
         var previewScroll = new Viewbox { Child = preview, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, MaxHeight = 220, HorizontalAlignment = HorizontalAlignment.Left }; // tutta l'area scalata in blocco (stesso fattore, proporzioni relative invariate), mai scroll orizzontale
         var catsLbl = Ui.Label(Loc.T("skin.cats")); catsLbl.FontWeight = FontWeights.SemiBold;
         var tags = new Ui.TagEditor { Margin = new Thickness(0, 0, 0, 8) };
-        var catsNote = Ui.Dim(new TextBlock { Text = Loc.T("skin.catsBuiltIn"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
+        var catsNote = Ui.Dim(new TextBlock { Text = CatsBuiltInNote(), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
         tags.Changed += l =>
         {
             if (!SkinService.SetCategories(_skinSel, l)) { _skinNote = Loc.T("skin.failed", _skinSel); }
@@ -368,7 +368,9 @@ public sealed class SettingsWindow : Window
             var n = TextPrompt.Ask(this, Loc.T("lch.title"), Loc.T("lch.name"), Loc.T("lch.new"));
             if (n == null) return;
             var types = new List<string> { "files", "folders" }; var names = new List<string> { Loc.T("lch.typeFiles"), Loc.T("lch.typeFolders") };
+#if EDITOR_BUILD
             if (_app.Config.General.PetUnlocked) { types.Add("pet"); names.Add(Loc.T("lch.typePet")); }
+#endif
             int t = ConfirmDialog.Choose(Loc.T("lch.typeQ"), names.ToArray(), this);
             if (t < 0) return;
             _app.AddLauncher(n, types[t]); _cur = _app.Hosts.Count - 1; RefreshLaunchers();
@@ -568,15 +570,7 @@ public sealed class SettingsWindow : Window
         return root;
     }
 
-    /// <summary>Ctrl+Maiusc+P (nascosto): sblocca per sempre le skin della categoria «People»; poi si aggiornano elenchi e launcher.</summary>
-    void UnlockPeople()
-    {
-        if (_app.Config.General.PeopleUnlocked) { ConfirmDialog.Info(Loc.T("skin.peopleAlready"), this); return; }
-        _app.Config.General.PeopleUnlocked = true; SkinService.PeopleUnlocked = true; _app.ConfigService.RequestSave();
-        _app.SkinsUnlocked();
-        ConfirmDialog.Info(Loc.T("skin.peopleUnlocked"), this);
-    }
-
+#if EDITOR_BUILD
     /// <summary>Ctrl+Maiusc+E: apre l'editor delle skin per il launcher selezionato; la prima volta sblocca anche il tipo di launcher «Pet».</summary>
     public void OpenEditor()
     {
@@ -587,6 +581,14 @@ public sealed class SettingsWindow : Window
         }
         SkinEditorWindow.ShowFor(_app, this, Cur?.Model.Skin ?? "default");
     }
+#endif
+
+    static string CatsBuiltInNote()
+#if EDITOR_BUILD
+        => Loc.T("skin.catsBuiltIn");
+#else
+        => "";
+#endif
 
     /// <summary>Aggiorna l'elenco dei launcher (nuovi, rinominati, eliminati).</summary>
     public void RefreshLaunchers()

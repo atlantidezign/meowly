@@ -48,7 +48,9 @@ public partial class App : Application
             try { EventWaitHandle.OpenExisting("Meowly.Wake.v1").Set(); } catch { }
             Shutdown(); return;
         }
+#if EDITOR_BUILD
         SessionEnding += (_, a) => { if (!Meowly.Views.SkinEditorWindow.ConfirmClose()) a.Cancel = true; };   // spegnimento/disconnessione di Windows con modifiche non salvate nell'editor skin
+#endif
         var splash = Meowly.Views.SplashWindow.ShowNow();   // logo trasparente subito, prima del caricamento
         _controller = new AppController();
         _controller.Start(e.Args);

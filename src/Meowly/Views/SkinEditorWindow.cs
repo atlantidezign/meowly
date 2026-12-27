@@ -1,3 +1,4 @@
+#if EDITOR_BUILD
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -1390,3 +1391,4 @@ public sealed class SkinEditorWindow : Window
         return Ui.Row(label, tb, 380);
     }
 }
+#endif

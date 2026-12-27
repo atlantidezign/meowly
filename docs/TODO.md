@@ -3,7 +3,7 @@
 Cose decise o emerse da riprendere (aggiornato per la 1.0.0).
 
 ## PRIORITÀ (27/12)
-- [ ] **Sistemare i tagli (body cut) di TUTTE le skin.** Le nuove skin hanno la geometria dei tagli copiata da `ale`: va ritoccata una per una nell'editor (scheda Corpo, anteprima tagli), nei quattro versi.
+- [ ] **Sistemare i tagli (body cut) di TUTTE le skin.** Le nuove skin hanno la geometria dei tagli copiata da una skin esistente: va ritoccata una per una nell'editor (scheda Corpo, anteprima tagli), nei quattro versi.
 
 ## Da fare / da provare su Windows (riepilogo 27/12)
 - [ ] `folders.textScale` / `folders.spaceScale` (scheda Cartelle) e rimozione di `folders.itemHeight`.
