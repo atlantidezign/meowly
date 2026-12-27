@@ -61,6 +61,12 @@ public sealed class SkinEditorWindow : Window
         ("CONTENUTO", new[] { "Testo", "Linee", "Modalità" }),   // in fondo, dopo una riga: da qui in giù i valori sono uguali per tutti i versi
     };
     CutPreview? _preview;
+    MarginPreview? _marginPrev, _searchPrev;
+    DotsPreview? _dotsPrev;
+    FilesPreview? _filesPrev;
+    LinePreview? _lineH, _lineV;
+    TextPreview? _textPrev;
+    SearchTextPreview? _searchTextPrev;
     /// <summary>Un problema di completezza: testo, sezione e verso (0 base, 1 sinistra, 2 basso, 3 alto) a cui porta il clic; Page vuota = nessuna sezione.</summary>
     sealed record Problem(string Text, string Page, int Verse);
     /// <summary>Pulsante in alto: «✓ Skin completa» oppure «⚠ Problemi (n)» con l'elenco, che porta alla sezione giusta.</summary>
@@ -90,7 +96,66 @@ public sealed class SkinEditorWindow : Window
     string _baseline = "";
     bool IsDirty => Pretty(_work) != _baseline;
     string _prefix = "";   // "" = base (da sinistra a destra), altrimenti "left." | "down." | "up."
-    readonly ComboBox _dir = new() { Width = 260, ItemsSource = new[] { "Da sinistra a destra (base)", "Da destra a sinistra", "Dall'alto in basso", "Dal basso verso l'alto" } };
+    readonly VersePicker _dir = new(new[] { "Da sinistra a destra (base)", "Da destra a sinistra", "Dall'alto in basso", "Dal basso verso l'alto" }, new[] { "→", "←", "↓", "↑" });
+
+    /// <summary>Scelta del verso: 4 pulsanti con la sola freccia (testo intero nel tooltip), sempre uno attivo; stessa interfaccia essenziale della vecchia ComboBox.</summary>
+    /// <summary>Freccia disegnata del verso (0 → , 1 ←, 2 ↓, 3 ↑), centrata esattamente; usata nella colonna sinistra e nei pulsanti del verso.</summary>
+    static System.Windows.Shapes.Path ArrowPath(int verse, double size, string brushKey)
+    {
+        var p = new System.Windows.Shapes.Path
+        {
+            Data = Geometry.Parse("M1,8 L15,8 M9,2 L15,8 L9,14"), StrokeThickness = 1.8, Width = size, Height = size, Stretch = Stretch.Uniform,
+            StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round,
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, RenderTransformOrigin = new Point(0.5, 0.5),
+            RenderTransform = new RotateTransform(verse switch { 1 => 180, 2 => 90, 3 => 270, _ => 0 }), IsHitTestVisible = false,
+        };
+        p.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, brushKey);
+        return p;
+    }
+
+    sealed class VersePicker : StackPanel
+    {
+        readonly Button[] _btns;
+        int _sel;
+        public string[] Items { get; }
+        public string[] Arrows { get; }
+        public event Action? SelectionChanged;
+        public int SelectedIndex { get => _sel; set { if (value < 0 || value >= _btns.Length) return; bool ch = value != _sel; _sel = value; Refresh(); if (ch) SelectionChanged?.Invoke(); } }
+        public string? SelectedItem => Items[_sel];
+        public VersePicker(string[] names, string[] arrows)
+        {
+            Items = names; Arrows = arrows; Orientation = Orientation.Horizontal; VerticalAlignment = VerticalAlignment.Center;
+            _btns = new Button[names.Length];
+            for (int i = 0; i < names.Length; i++)
+            {
+                int idx = i;
+                var b = new Button { Template = ButtonTemplate(), Content = ArrowPath(i, 14, "ThemeAccent"), MinWidth = 40, Height = 30, Padding = new Thickness(0), Margin = new Thickness(0, 0, 4, 0), ToolTip = names[i], Focusable = true };
+                b.Click += (_, _) => SelectedIndex = idx;   // un clic sull'attivo non lo spegne
+                _btns[i] = b; Children.Add(b);
+            }
+            Refresh();
+        }
+        /// <summary>Modello del pulsante: come quello del tema, ma con Tag="active" lo sfondo resta quello d'accento anche col mouse sopra.</summary>
+        static ControlTemplate ButtonTemplate() => (ControlTemplate)System.Windows.Markup.XamlReader.Parse(
+            "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='Button'>" +
+            "<Border x:Name='bd' Background='{DynamicResource ThemeButton}' BorderBrush='{DynamicResource ThemeBorder}' BorderThickness='1' CornerRadius='4' Padding='{TemplateBinding Padding}'>" +
+            "<ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/></Border><ControlTemplate.Triggers>" +
+            "<Trigger Property='IsMouseOver' Value='True'><Setter TargetName='bd' Property='Background' Value='{DynamicResource ThemeHover}'/></Trigger>" +
+            "<Trigger Property='IsPressed' Value='True'><Setter TargetName='bd' Property='Background' Value='{DynamicResource ThemePressed}'/></Trigger>" +
+            "<Trigger Property='Tag' Value='active'><Setter TargetName='bd' Property='Background' Value='{DynamicResource ThemeAccent}'/></Trigger>" +
+            "<Trigger Property='IsKeyboardFocused' Value='True'><Setter TargetName='bd' Property='BorderBrush' Value='{DynamicResource ThemeAccent}'/></Trigger>" +
+            "</ControlTemplate.Triggers></ControlTemplate>");
+
+        void Refresh()
+        {
+            for (int i = 0; i < _btns.Length; i++)
+            {
+                var arrow = (System.Windows.Shapes.Path)_btns[i].Content;   // attivo: sfondo d'accento e freccia in colore del testo d'accento; gli altri: freccia colorata
+                _btns[i].Tag = i == _sel ? "active" : null;   // l'attivo ha sfondo d'accento fisso (nessun hover); l'hover resta sugli altri
+                arrow.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, i == _sel ? "ThemeAccentText" : "ThemeAccent");
+            }
+        }
+    }
 
     /// <summary>Da chiamare prima di uscire dall'applicazione: se l'editor è aperto con modifiche non salvate chiede cosa fare. False = annullato, non uscire.</summary>
     public static bool ConfirmClose()
@@ -174,8 +239,9 @@ public sealed class SkinEditorWindow : Window
         _problemsBtn.Click += (_, _) => ShowProblems();
         top.Children.Add(_problemsBtn);
         _dir.SelectedIndex = 0;
-        _dir.SelectionChanged += (_, _) =>
+        _dir.SelectionChanged += () =>
         {
+            _filesPrev?.ResetCount();   // cambiando verso l'anteprima dei file torna a 5 rettangoli
             if (_loading) return;
             _prefix = _dir.SelectedIndex switch { 1 => "left.", 2 => "down.", 3 => "up.", _ => "" };
             int keep = _tabs.SelectedIndex;
@@ -240,6 +306,12 @@ public sealed class SkinEditorWindow : Window
         })));
         // anteprima del corpo con i tagli: dentro la scheda "Corpo" (colonna centrale)
         _preview = new CutPreview(ReadCuts, SetCuts);
+        _marginPrev = new MarginPreview(ReadMargins, SetMargins);
+        _searchPrev = new MarginPreview(ReadSearchPad, SetSearchPad, new[] { "search.paddingLeft (testo: margine a sinistra)", "search.paddingRight (testo: margine a destra, per la X)", "", "" }, true, ReadClearOverlay);
+        _dotsPrev = new DotsPreview(CurrentSkinOrNull);
+        _filesPrev = new FilesPreview(CurrentSkinOrNull);
+        _textPrev = new TextPreview(CurrentSkinOrNull); _searchTextPrev = new SearchTextPreview(CurrentSkinOrNull);
+        _lineH = new LinePreview(CurrentSkinOrNull, true); _lineV = new LinePreview(CurrentSkinOrNull, false);
         // composizione testa + corpo: colonna di destra, sempre
         _compose = new ComposePreview(ReadPose, SetPose, SetButtons);
         _tabs.SelectionChanged += () =>
@@ -335,11 +407,73 @@ public sealed class SkinEditorWindow : Window
         _preview?.FocusAgain();   // la pagina è stata ricostruita: la tastiera (frecce) resta sull'anteprima
     }
 
+    MarginPreview.Margins ReadMargins()
+    {
+        try
+        {
+            var sk = SkinService.Get(_id, CurrentMode);
+            var c = sk.Def.Body.Content;
+            return new MarginPreview.Margins(sk.BodyImage, (int)c.Left, (int)c.Right, (int)c.Top, (int)c.Bottom);
+        }
+        catch { return new MarginPreview.Margins(null, 0, 0, 0, 0); }
+    }
+
+    /// <summary>Le linee dei margini sono state spostate: i quattro numeri finiscono nel json del verso corrente e i campi si aggiornano.</summary>
+    void SetMargins(int left, int right, int top, int bottom)
+    {
+        Set(_prefix + "body.content.left", JsonValue.Create(left)); Set(_prefix + "body.content.right", JsonValue.Create(right));
+        Set(_prefix + "body.content.top", JsonValue.Create(top)); Set(_prefix + "body.content.bottom", JsonValue.Create(bottom));
+        int sel = _tabs.SelectedIndex;
+        Apply();
+        _loading = true; BuildTabs(); _tabs.SelectedIndex = sel; _loading = false;
+        _marginPrev?.FocusAgain();
+    }
+
+    Skin? CurrentSkinOrNull() { try { return SkinService.Get(_id, CurrentMode); } catch { return null; } }
+
+    MarginPreview.Margins ReadSearchPad()
+    {
+        try
+        {
+            var sk = SkinService.Get(_id, CurrentMode);
+            return new MarginPreview.Margins(sk.SearchFieldImage as System.Windows.Media.Imaging.BitmapSource, (int)sk.Def.Search.PaddingLeft, (int)sk.Def.Search.PaddingRight, 0, 0);
+        }
+        catch { return new MarginPreview.Margins(null, 0, 0, 0, 0); }
+    }
+
+    /// <summary>La X di cancellazione nella sua posizione reale rispetto al campo (px dell'immagine del campo): lo scarto tra le due posizioni è in px del corpo.</summary>
+    MarginPreview.Overlay ReadClearOverlay()
+    {
+        try
+        {
+            var sk = SkinService.Get(_id, CurrentMode);
+            if (sk.SearchClearImage is not System.Windows.Media.Imaging.BitmapSource img || sk.Scale <= 0) return default;
+            var f = sk.Def.Search.Field; var x = sk.Def.Search.Clear;
+            return new MarginPreview.Overlay(img, (x.X - f.X) * sk.BodyK / sk.Scale, (x.Y - f.Y) * sk.BodyK / sk.Scale, sk.SearchClearSize.Width / sk.Scale, sk.SearchClearSize.Height / sk.Scale);
+        }
+        catch { return default; }
+    }
+
+    void SetSearchPad(int left, int right, int top, int bottom)
+    {
+        Set(_prefix + "search.paddingLeft", JsonValue.Create(left)); Set(_prefix + "search.paddingRight", JsonValue.Create(right));
+        int sel = _tabs.SelectedIndex;
+        Apply();
+        _loading = true; BuildTabs(); _tabs.SelectedIndex = sel; _loading = false;
+        _searchPrev?.FocusAgain();
+    }
+
     void UpdatePreviewVisibility()
     {
         string? h = _tabs.SelectedHeader;
         bool corpo = h == "Corpo", none = h == null;
         if (_preview != null && corpo) _preview.Reload();
+        if (_marginPrev != null && h == "Margini") _marginPrev.Reload();
+        if (_searchPrev != null && h == "Ricerca") _searchPrev.Reload();
+        if (_dotsPrev != null && h == "Pulsanti") _dotsPrev.Reload();
+        if (_filesPrev != null && h == "File") _filesPrev.Reload();
+        if (h == "Testo") { _textPrev?.Reload(); _searchTextPrev?.Reload(); }
+        if (h == "Linee") { _lineH?.Reload(); _lineV?.Reload(); }
         if (_compose != null) { if (!none) _compose.Reload(); else _compose.Visibility = Visibility.Collapsed; }
     }
 
@@ -354,12 +488,12 @@ public sealed class SkinEditorWindow : Window
         void AddHeader(string t) => _nav.Items.Add(new ListBoxItem { Content = t, IsEnabled = false, Focusable = false, FontSize = 10, FontWeight = FontWeights.SemiBold, Opacity = 0.6, Margin = new Thickness(0, 8, 0, 0) });
         void AddPage(int i) { used.Add(i); _nav.Items.Add(new ListBoxItem { Content = _tabs.Items[i].Header, Tag = i, Padding = new Thickness(10, 4, 6, 4) }); }
         // in cima il verso scelto, in colore: da qui fino alla riga i valori dipendono dal verso
-        var verse = new TextBlock { Text = _dir.SelectedItem as string ?? "", FontSize = 11, FontStyle = FontStyles.Italic, TextWrapping = TextWrapping.Wrap };
-        verse.SetResourceReference(TextBlock.ForegroundProperty, "ThemeSub");   // stesso grigio della riga sotto
-        // bordino leggero squadrato attorno al verso
-        var verseBox = new Border { Child = verse, BorderThickness = new Thickness(1), Padding = new Thickness(6, 3, 6, 3), CornerRadius = new CornerRadius(0), Opacity = 0.9 };
+        // freccia disegnata (non carattere di testo): così sta esattamente al centro del quadratino
+        var verse = ArrowPath(_dir.SelectedIndex, 16, "ThemeSub");   // stesso grigio della riga sotto
+        // quadratino con bordo leggero attorno alla freccia del verso (largo quanto il contenuto)
+        var verseBox = new Border { Child = verse, HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 30, ToolTip = _dir.SelectedItem as string, BorderThickness = new Thickness(1), Padding = new Thickness(6), CornerRadius = new CornerRadius(0), Opacity = 0.9 };
         verseBox.SetResourceReference(Border.BorderBrushProperty, "ThemeSub");
-        _nav.Items.Add(new ListBoxItem { Content = verseBox, IsEnabled = false, Focusable = false, Margin = new Thickness(0, 4, 0, 0), Padding = new Thickness(2, 2, 4, 2) });
+        _nav.Items.Add(new ListBoxItem { Content = verseBox, HorizontalContentAlignment = HorizontalAlignment.Left, IsEnabled = false, Focusable = false, Margin = new Thickness(0, 4, 0, 0), Padding = new Thickness(2, 2, 4, 2) });
         foreach (var (group, pages) in NavGroups)
         {
             var idx = pages.Select(pg => _tabs.Items.FindIndex(t => BaseName(t.Header) == pg)).Where(i => i >= 0).ToList();
@@ -498,7 +632,7 @@ public sealed class SkinEditorWindow : Window
     /// <summary>Chiavi della radice che non appartengono a nessun verso (il verso base sta alla radice, gli altri nei blocchi).</summary>
     internal static readonly HashSet<string> NotVerse = new(StringComparer.OrdinalIgnoreCase) { "name", "categories", "realistic", "complete", "test", "scale", "left", "down", "up", "vertical" };
 
-    string VerseName(int i) => (_dir.Items[i] as string ?? "").Replace(" (base)", "");
+    string VerseName(int i) => _dir.Items[i].Replace(" (base)", "");
 
     /// <summary>Tutto ciò che appartiene al verso, copiato: per il base le chiavi alla radice, per gli altri il blocco.</summary>
     JsonObject ReadVerse(int i)
@@ -593,6 +727,7 @@ public sealed class SkinEditorWindow : Window
 
     void Load(string id)
     {
+        _filesPrev?.ResetCount();
         _loading = true;
         _id = id;
         SkinService.DiskFirst.Add(id);
@@ -920,16 +1055,18 @@ public sealed class SkinEditorWindow : Window
     void TestoTab()
     {
         UIElement N(string path, string label, double step) => NumRow(_prefix + path, label, step, false, _prefix != "");
-        TabOf("Testo", new UIElement[]
+        TabOf("Testo", new UIElement?[]
         {
             Intro("Aspetto dei testi: carattere, dimensione e colori dei nomi (launcher di cartelle) e della ricerca."),
             GHint("Carattere e dimensione dei nomi nei launcher di cartelle."),
             FontRow(_prefix + "item.fontFamily", "Carattere"),
             N("folders.fontSize", "Dimensione testo cartelle", 1), BoolRow(_prefix + "folders.bold", "Nome delle cartelle in grassetto"),
+            DetachedHost(_textPrev),
             GroupLine(),
             GHint("Testo del campo di ricerca."),
             N("search.fontSize", "Dimensione testo ricerca", 1),
             ColorPick(_prefix + "search.textColor", "Ricerca: colore del testo (vuoto = come gli elementi)"),
+            DetachedHost(_searchTextPrev),
             GroupLine(),
             GHint("Colori di tutti i testi e della voce sotto il mouse o selezionata."),
             ColorPick(_prefix + "item.textColor", "Colore del testo"), ColorPick(_prefix + "item.accent", "Colore di evidenziazione"),
@@ -940,7 +1077,7 @@ public sealed class SkinEditorWindow : Window
     void LineeTab()
     {
         UIElement N(string path, string label, double step) => NumRow(_prefix + path, label, step, false, _prefix != "");
-        TabOf("Linee", new UIElement[]
+        TabOf("Linee", new UIElement?[]
         {
             Intro("Le righette sottili tra le voci dei launcher di cartelle e la linea dei separatori nei launcher di file. In verticale le cartelle non hanno righe."),
             GHint("Righe orizzontali: tra due voci della stessa colonna."),
@@ -948,12 +1085,14 @@ public sealed class SkinEditorWindow : Window
             ColorPick(_prefix + "separators.horizontal.color", "Riga orizzontale: colore"),
             N("separators.horizontal.thickness", "Riga orizzontale: spessore", 0.5), N("separators.horizontal.alpha", "Riga orizzontale: opacità 0-1", 0.05),
             N("separators.horizontal.inset", "Riga orizzontale: margine", 1),
+            DetachedHost(_lineH),
             GroupLine(),
             GHint("Righe verticali: tra una colonna e la successiva e nei separatori dei file."),
             BoolRow(_prefix + "separators.vertical.enabled", "Riga verticale attiva"),
             ColorPick(_prefix + "separators.vertical.color", "Riga verticale: colore"),
             N("separators.vertical.thickness", "Riga verticale: spessore", 0.5), N("separators.vertical.alpha", "Riga verticale: opacità 0-1", 0.05),
             N("separators.vertical.inset", "Riga verticale: margine", 1),
+            DetachedHost(_lineV),
         });
     }
 
@@ -1052,6 +1191,7 @@ public sealed class SkinEditorWindow : Window
         UpdateScaleInfo();
 
         rows.Add(Ui.Header("Avanzate: valori numerici"));
+        rows.Add(GHintP("Posizione del corpo rispetto alla testa: si trascina anche il corpo (arancio) nell'anteprima di composizione a destra."));
         switch (CurrentMode)
         {
             case SkinMode.Left:
@@ -1123,6 +1263,15 @@ public sealed class SkinEditorWindow : Window
     /// <summary>Spiegazione breve (al massimo 2 righe) in cima a una sezione.</summary>
     static UIElement Intro(string t) => Ui.Dim(new TextBlock { Text = t, TextWrapping = TextWrapping.Wrap, FontSize = 11, Margin = new Thickness(0, 0, 0, 8) });
     /// <summary>Spiegazione di una riga all'inizio di un gruppo di campi.</summary>
+    /// <summary>Titoletto di gruppo i cui elementi si trascinano nell'anteprima: stessa riga di GHint con davanti il simbolo convenzionale ✥ (tooltip «Modificabile nell'anteprima»).</summary>
+    static UIElement GHintP(string t)
+    {
+        var mark = new TextBlock { Text = "✥", FontFamily = new FontFamily("Segoe UI Symbol"), FontSize = 13, Margin = new Thickness(0, 0, 6, 4), VerticalAlignment = VerticalAlignment.Top, ToolTip = Loc.T("ed.previewEdit"), Cursor = Cursors.Help };
+        mark.SetResourceReference(TextBlock.ForegroundProperty, "ThemeAccent");
+        var row = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(mark, Dock.Left); row.Children.Add(mark); row.Children.Add(GHint(t));
+        return row;
+    }
     static UIElement GHint(string t) => Ui.Dim(new TextBlock { Text = t, TextWrapping = TextWrapping.Wrap, FontSize = 11, Margin = new Thickness(0, 0, 0, 4) });
 
     UIElement Np(string path, string label, double step, bool isInt = false) => NumRow(_prefix + path, label, step, isInt, _prefix != "");
@@ -1147,53 +1296,72 @@ public sealed class SkinEditorWindow : Window
     }
 
     /// <summary>Margini: lo spazio che il corpo lascia attorno alle icone (sopra, sotto, verso la testa, verso la coda).</summary>
-    void MarginiTab() => TabOf("Margini", new UIElement[]
+    void MarginiTab()
     {
+        if (_marginPrev?.Parent is Panel oldParent) oldParent.Children.Remove(_marginPrev);   // la stessa istanza passa alla pagina ricostruita
+        var rows = new List<UIElement>
+        {
         Intro("Lo spazio che il corpo lascia libero attorno alle icone: più è grande, meno ne resta per le icone (px dell'immagine del corpo)."),
+        GHintP("Sposta le quattro linee nell'anteprima (triangolini: giallo verso la testa in alto, magenta verso la coda in basso, verde sopra a sinistra, azzurro sotto a destra) o scrivi i valori; l'area tratteggiata resta alle icone."),
+        };
+        if (_marginPrev != null) rows.Add(_marginPrev);
+        rows.AddRange(MarginRows());
+        TabOf("Margini", rows);
+    }
+
+    IEnumerable<UIElement> MarginRows() => new UIElement[]
+    {
         Np("body.content.left", "Margine verso la testa (px corpo)", 10, true), Np("body.content.right", "Margine verso la coda (px corpo)", 10, true),
         Np("body.content.top", "Margine sopra (px corpo)", 5, true), Np("body.content.bottom", "Margine sotto (px corpo)", 5, true),
-    });
+    };
 
     /// <summary>Modalità file: misure delle icone e del separatore, poi l'alone (glow) attorno alle icone.</summary>
-    void FileTab() => TabOf("File", new UIElement[]
+    void FileTab() => TabOf("File", new UIElement?[]
     {
         Intro("Solo per i launcher di file, che mostrano soltanto le icone: le misure di icone e separatore. L'alone si imposta in Contenuto → Modalità."),
+        GHint("Prova: il corpo con cinque icone finte (rettangoli colorati; tratteggiato = area dell'elemento). Si aggiorna al cambiare dei valori."),
+        DetachedHost(_filesPrev),
         Np("files.iconPercent", "Altezza icona (%)", 5), Np("files.padding", "Margine attorno all'icona", 1),
         Np("files.paddingLeft", "Spazio in più dalla testa (px)", 5), Np("files.separatorWidth", "Larghezza separatore", 1),
     });
 
     /// <summary>Pulsanti: posizione delle frecce e del «+», un gruppo per elemento.</summary>
-    void PulsantiTab() => TabOf("Pulsanti", new UIElement[]
+    void PulsantiTab() => TabOf("Pulsanti", new UIElement?[]
     {
         Intro("Dove stanno le frecce di scorrimento e il «+»: X dal centro della prima icona verso la coda, Y dal bordo alto del corpo (negativa = sopra)."),
-        GHint("Freccia verso la testa."),
+        GHintP("Freccia verso la testa."),
         Np("scroll.left.x", "Freccia sinistra: X", 2), Np("scroll.left.y", "Freccia sinistra: Y", 2),
         GroupLine(),
-        GHint("Freccia verso la coda."),
+        GHintP("Freccia verso la coda."),
         Np("scroll.right.x", "Freccia destra: X", 2), Np("scroll.right.y", "Freccia destra: Y", 2),
         GroupLine(),
-        GHint("Pulsante «+» per aggiungere elementi."),
+        GHintP("Pulsante «+» per aggiungere elementi."),
         Np("add.x", "Pulsante +: X", 2), Np("add.y", "Pulsante +: Y", 2),
         GroupLine(),
-        GHint("Paginazione a pallini (solo con lo scroll a pagine, «Icone per clic» = 0): X e Y sono l'angolo in alto a sinistra del primo pallino, gli altri seguono verso la coda. Senza immagini i pallini sono disegnati col colore di evidenziazione."),
-        BoolRow(_prefix + "pages.enabled", "Mostra i pallini"),
+        GHintP("Paginazione a pallini, posizione del primo (solo con lo scroll a pagine, «Icone per clic» = 0): X e Y sono l'angolo in alto a sinistra del primo pallino, gli altri seguono verso la coda."),
         Np("pages.x", "Pallini: X", 2), Np("pages.y", "Pallini: Y", 2),
+        GroupLine(),
+        GHint("Aspetto dei pallini (sempre visibili con lo scroll a pagine). Senza immagini sono disegnati col colore di evidenziazione."),
         Np("pages.spacing", "Pallini: spazio tra due (px)", 2), Np("pages.scale", "Pallini: scala", 0.05),
         Np("pages.size", "Pallini disegnati: diametro (px)", 2), Np("pages.maxDots", "Pallini: massimo visibili", 1, true),
+        GHint("Prova: così appaiono i pallini con il massimo visibile (quello centrale è la pagina corrente). Non è interattivo."),
+        DetachedHost(_dotsPrev),
     });
 
     /// <summary>Ricerca: posizione del campo, posizione della X, margini del testo.</summary>
-    void RicercaTab() => TabOf("Ricerca", new UIElement[]
+    void RicercaTab() => TabOf("Ricerca", new UIElement?[]
     {
         Intro("Il campo di ricerca sopra la barra (serve l'immagine del campo nella scheda Immagini): posizione del campo, della X che cancella e del testo."),
-        GHint("Posizione del campo di testo."),
+        GHintP("Posizione del campo di testo."),
         Np("search.field.x", "Campo: X (dal centro della prima icona)", 2), Np("search.field.y", "Campo: Y (dal bordo alto del corpo)", 2),
         GroupLine(),
-        GHint("Posizione del pulsante X che cancella il testo."),
+        GHintP("Posizione del pulsante X che cancella il testo."),
         Np("search.clear.x", "Pulsante X: X", 2), Np("search.clear.y", "Pulsante X: Y", 2),
         GroupLine(),
         GHint("Margini del testo dentro il campo."),
         Np("search.paddingLeft", "Testo: margine a sinistra (px campo)", 5), Np("search.paddingRight", "Testo: margine a destra, per la X (px campo)", 5),
+        GHintP("Sposta le due linee nell'anteprima del campo: lo spazio tratteggiato è quello del testo; la X di cancellazione è mostrata dove sta davvero (qui solo visualizzata: la si sposta con il gruppo «Posizione del pulsante X» sopra o nell'anteprima di composizione). In alto e in basso il testo è centrato nel campo, quindi non servono margini verticali."),
+        DetachedHost(_searchPrev),
     });
 
     /// <summary>Scheda Cartelle: i campi sono raggruppati per ciò su cui agiscono (griglia, icona e nome, sfondo della voce), separati da linee leggere.</summary>
@@ -1252,10 +1420,17 @@ public sealed class SkinEditorWindow : Window
         TabOf(header, rows);
     }
 
-    void TabOf(string header, IEnumerable<UIElement> rows)
+    /// <summary>Le anteprime sono istanze uniche: prima di rimetterle in una pagina ricostruita vanno staccate dalla vecchia.</summary>
+    static UIElement? DetachedHost(FrameworkElement? e)
+    {
+        if (e?.Parent is Panel old) old.Children.Remove(e);
+        return e;
+    }
+
+    void TabOf(string header, IEnumerable<UIElement?> rows)
     {
         var p = new StackPanel { Margin = new Thickness(12) };
-        foreach (var r in rows) p.Children.Add(r);
+        foreach (var r in rows) if (r != null) p.Children.Add(r);
         _tabs.Add(header, new ScrollViewer { Content = p, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
     }
 

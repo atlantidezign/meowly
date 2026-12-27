@@ -193,15 +193,7 @@ public sealed class BarWindow : Window
 
     // ------------------------------------------------------------ ricerca rapida
 
-    static ControlTemplate BareTextBoxTemplate()
-    {   // nessun bordo né sfondo: il campo lo disegna l'immagine della skin
-        var host = new FrameworkElementFactory(typeof(ScrollViewer)) { Name = "PART_ContentHost" };
-        host.SetValue(VerticalAlignmentProperty, VerticalAlignment.Center);
-        var bd = new FrameworkElementFactory(typeof(Border));
-        bd.SetValue(Border.BackgroundProperty, Brushes.Transparent);
-        bd.AppendChild(host);
-        return new ControlTemplate(typeof(TextBox)) { VisualTree = bd };
-    }
+    static ControlTemplate BareTextBoxTemplate() => BarStyle.BareTextBoxTemplate();   // nessun bordo né sfondo: il campo lo disegna l'immagine della skin
 
     void SetupSearch()
     {
@@ -369,19 +361,7 @@ public sealed class BarWindow : Window
         _searchBg.Source = s.SearchFieldImage; _searchBg.Width = s.SearchFieldSize.Width; _searchBg.Height = s.SearchFieldSize.Height;
         _searchX.Source = s.SearchClearImage; _searchX.Width = s.SearchClearSize.Width; _searchX.Height = s.SearchClearSize.Height;
         double k = s.Scale;
-        bool hasField = s.SearchFieldImage != null && s.SearchFieldSize.Width >= 1 && s.SearchFieldSize.Height >= 1;
-        _search.Width = hasField ? Math.Max(10, s.SearchFieldSize.Width - (sd.PaddingLeft + sd.PaddingRight) * k) : 10;
-        _search.Height = hasField ? s.SearchFieldSize.Height : 20;
-        var font = new FontFamily(s.Item.FontFamily);
-        var ink = ColorHelper.Solid(string.IsNullOrWhiteSpace(sd.TextColor) ? s.Item.TextColor : sd.TextColor, Colors.Black);
-        _search.FontFamily = font; _search.FontSize = Math.Max(6, sd.FontSize); _search.Foreground = ink; _search.CaretBrush = ink;
-        _search.SelectionBrush = Accent(0x90);
-        _searchHint.Width = _search.Width; _searchHint.Height = _search.Height;
-        _searchHint.FontFamily = font; _searchHint.FontSize = _search.FontSize; _searchHint.Foreground = Alpha(0x88, s.Item.TextColor);
-        _searchHint.Text = Loc.T("bar.search"); _searchHint.FontStyle = FontStyles.Italic; 
-        // centrata in verticale come il testo del campo (niente LineHeight: spingeva la scritta in basso)
-        _searchHint.LineHeight = double.NaN; _searchHint.LineStackingStrategy = LineStackingStrategy.MaxHeight;
-        _searchHint.Padding = new Thickness(0, Math.Max(0, (_search.Height - font.LineSpacing * _searchHint.FontSize) / 2), 0, 0);
+        BarStyle.StyleSearch(s, _search, _searchHint);   // dimensioni, carattere, colori e segnaposto: gli stessi usati dalle anteprime dell'editor
         UpdateSearchVisibility();
     }
 
@@ -602,7 +582,7 @@ public sealed class BarWindow : Window
     }
 
     /// <summary>Servono i pallini? Solo con lo scroll a pagine, se la skin li abilita e c'è più di una pagina.</summary>
-    bool DotsWanted => !Pet && _app.Config.General.ArrowItems <= 0 && S.Def.Pages.Enabled && _pageOffsets.Count > 1;
+    bool DotsWanted => !Pet && _app.Config.General.ArrowItems <= 0 && _pageOffsets.Count > 1;
 
     /// <summary>Numero di pallini mostrati e indice del primo (finestra scorrevole se le pagine sono più di maxDots).</summary>
     (int count, int first) DotWindow(int cur)
@@ -1037,8 +1017,7 @@ public sealed class BarWindow : Window
     Brush Ink => ColorHelper.Solid(S.Item.TextColor, Colors.Black);
     static Brush Alpha(byte a, string hex)
     {
-        var c = ColorHelper.Parse(hex, Colors.Black);
-        var b = new SolidColorBrush(Color.FromArgb(a, c.R, c.G, c.B)); b.Freeze(); return b;
+        return BarStyle.Alpha(a, hex);
     }
     Brush _idle = Brushes.Transparent; // fondo di una voce a riposo (trasparente, o lo sfondo della skin nei launcher di cartelle)
     Brush Accent(byte a) => Alpha(a, S.Item.Accent);
@@ -1062,7 +1041,7 @@ public sealed class BarWindow : Window
     void BuildFiles()
     {
         var f = S.Def.Files; double pad = f.Padding;
-        double icon = Math.Max(12, (Band - 2 * pad) * Math.Clamp(f.IconPercent, 10, 100) / 100 * M.IconScale / 100);
+        double icon = BarStyle.FileIcon(S, Band, M.IconScale).Icon;
         foreach (var it in _display)
         {
             if (it.Kind == "separator") { _strip.Children.Add(MakeSeparator(it, f.SeparatorWidth)); continue; }
@@ -1103,9 +1082,8 @@ public sealed class BarWindow : Window
         var f = S.Def.Folders; var sep = S.Def.Separators;
         int rows = Math.Max(1, f.Rows);
         double ts = f.TextScale, ss = f.SpaceScale;   // moltiplicatori di testo e spazi (1 = invariato)
-        double rowGap = f.RowGap * ss, colGap = f.ColumnGap * ss;
-        double rowH = Math.Max(10, (Band - rowGap * (rows - 1)) / rows);
-        double icon = rowH * Math.Clamp(f.IconPercent, 20, 100) / 100;
+        var fm = BarStyle.Folders(S, Band);
+        double rowGap = fm.RowGap, colGap = fm.ColumnGap, rowH = fm.RowH, icon = fm.Icon;
         int cols = (_display.Count + rows - 1) / rows;
         for (int c = 0; c < cols; c++)
         {
@@ -1122,12 +1100,7 @@ public sealed class BarWindow : Window
                 var it = _display[c * rows + r];
                 var img = new Image { Source = IconFor(it), Width = icon, Height = icon, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Center };
                 RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
-                var name = new TextBlock
-                {
-                    Text = it.Label, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center,
-                    FontFamily = new FontFamily(S.Item.FontFamily), FontSize = f.FontSize * ts, FontWeight = f.Bold ? FontWeights.SemiBold : FontWeights.Normal,
-                    Foreground = Ink, MaxWidth = f.MaxNameWidth * ts, Margin = new Thickness(f.IconNameGap * ts, 0, 4 * ts, 0),
-                };
+                var name = BarStyle.FolderName(S, it.Label, fm);
                 var sp = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
                 sp.Children.Add(img); sp.Children.Add(name);
                 var tile = MakeTile(it, sp, double.NaN, rowH);
@@ -1180,10 +1153,10 @@ public sealed class BarWindow : Window
         };
         if (!double.IsNaN(width)) tile.Width = width;
         ToolTipService.SetInitialShowDelay(tile, Math.Clamp(_app.Config.General.TooltipDelayMs, 0, 5000));
-        tile.MouseEnter += (_, _) => tile.Background = Accent(0x38);
+        tile.MouseEnter += (_, _) => tile.Background = Accent(BarStyle.HoverAlpha);
         tile.MouseLeave += (_, _) => tile.Background = (Brush)tile.Tag;
         _tiles[it.Id] = tile;
-        SetBase(tile, _selected.Contains(it.Id) ? Accent(0x55) : _idle);
+        SetBase(tile, _selected.Contains(it.Id) ? Accent(BarStyle.SelectedAlpha) : _idle);
         Wire(tile, IsVirtual(it) ? null : () => ItemsDragData(it), mods => ItemClick(it, mods));
         tile.AllowDrop = true;
         HookDrop(tile, IsVirtual(it) ? null : it);
@@ -1220,7 +1193,7 @@ public sealed class BarWindow : Window
 
     void PaintSelection()
     {
-        foreach (var (id, tile) in _tiles) SetBase(tile, _selected.Contains(id) ? Accent(0x55) : _idle);
+        foreach (var (id, tile) in _tiles) SetBase(tile, _selected.Contains(id) ? Accent(BarStyle.SelectedAlpha) : _idle);
     }
 
     /// <summary>Gli elementi da trascinare/gestire: tutta la selezione se contiene l'elemento, altrimenti solo lui.</summary>

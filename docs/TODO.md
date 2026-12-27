@@ -4,6 +4,7 @@ Cose decise o emerse da riprendere (aggiornato per la 1.0.0).
 
 ## PRIORITÀ (27/12)
 - [ ] **Sistemare i tagli (body cut) di TUTTE le skin.** Le nuove skin hanno la geometria dei tagli copiata da una skin esistente: va ritoccata una per una nell'editor (scheda Corpo, anteprima tagli), nei quattro versi.
+- [ ] **Pngquantizzare le immagini di tutte le skin** (dopo la sistemazione dei tagli) per ridurre il peso dell'exe (ora circa 200 MB).
 
 ## Da fare / da provare su Windows (riepilogo 27/12)
 - [ ] `folders.textScale` / `folders.spaceScale` (scheda Cartelle) e rimozione di `folders.itemHeight`.
@@ -123,6 +124,16 @@ Per la guida utente e per il README, da scattare con elenchi di esempio (nomi e 
 - [x] Limiti minimo/massimo su ogni campo numerico, con tastiera, incolla, +/− e frecce; caselle mai vuote (valore di base o predefinito). Anche X e Y della posizione (Impostazioni) hanno ora i limiti; le finestre di modifica elemento non hanno campi numerici.
 
 - [ ] Alone (glow) dei launcher di file: aspetto con colori e ampiezze diverse sulle varie skin, costo grafico con molte icone, comportamento a icona evidenziata.
+
+## Editor skin: limiti dell'anteprima (da ragionare)
+Cosa non si può fare oggi nell'editor (rilevato il 27/12 su Pulsanti e Ricerca; i gruppi trascinabili hanno il simbolo ✥):
+- [ ] Nessun **ridimensionamento col mouse** nell'anteprima: si trascina solo la posizione.
+- [ ] Le **dimensioni di pulsanti e campo di ricerca** non sono modificabili (né a mouse né da campo): vengono dall'immagine e dalle scale generali.
+- [x] 27/12: i **margini del corpo** (`body.content`) ora hanno un editor grafico (MarginPreview, come i tagli); da provare su Windows.
+- [x] 27/12: anteprime di prova per pallini, margini del testo di ricerca (due linee) e launcher di file (rettangoli sul corpo); Cartelle resta senza anteprima. Da provare su Windows.
+- [ ] **Margini del testo di ricerca e colore del testo** solo da campo; il testo scritto nel campo non si vede in anteprima.
+- [ ] **Pallini**: l'anteprima mostra solo il primo; spazio, scala, diametro e massimo si cambiano solo da campo.
+- [ ] Gli elementi **senza immagine nel verso** non compaiono in anteprima (niente da trascinare): si usano i campi.
 
 ## Impostazioni, scheda Launcher (idee)
 - [ ] **Da rivalutare**: riducendo la larghezza della finestra si restringe solo la terza colonna (elementi) invece di scalare tutte in proporzione; per ora si lascia così, ad Alessandro non piace molto. Ripensarlo insieme al pannello a scomparsa.

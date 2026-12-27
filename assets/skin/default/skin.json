@@ -65,14 +65,14 @@
   "scroll": {
     "left": {
       "file": "button_left.png",
-      "x": -103,
-      "y": -73,
+      "x": -90,
+      "y": -129,
       "drawn": "right"
     },
     "right": {
       "file": "button_right.png",
-      "x": 34,
-      "y": -73,
+      "x": 51,
+      "y": -129,
       "drawn": "right"
     }
   },
@@ -85,14 +85,14 @@
   "search": {
     "field": {
       "file": "search_field.png",
-      "x": 201,
-      "y": -74,
+      "x": 219,
+      "y": -140,
       "drawn": "right"
     },
     "clear": {
       "file": "search_clear.png",
-      "x": 626,
-      "y": -55,
+      "x": 643,
+      "y": -118,
       "drawn": "right"
     },
     "fontSize": 13,
@@ -110,11 +110,15 @@
     "scroll": {
       "left": {
         "file": "left_button_left.png",
-        "drawn": "left"
+        "drawn": "left",
+        "x": -106,
+        "y": -127
       },
       "right": {
         "file": "left_button_right.png",
-        "drawn": "left"
+        "drawn": "left",
+        "x": 39,
+        "y": -127
       }
     },
     "add": {
@@ -124,14 +128,14 @@
     "search": {
       "field": {
         "file": "left_search_field.png",
-        "x": 160,
-        "y": -57,
+        "x": 213,
+        "y": -140,
         "drawn": "left"
       },
       "clear": {
         "file": "left_search_clear.png",
-        "x": 586,
-        "y": -35,
+        "x": 245,
+        "y": -118,
         "drawn": "left"
       }
     },
@@ -143,7 +147,9 @@
       "off": {
         "file": "left_pagination_off.png",
         "drawn": "left"
-      }
+      },
+      "x": 39,
+      "y": 20
     }
   },
   "down": {
@@ -171,14 +177,14 @@
     "search": {
       "field": {
         "file": "down_search_field.png",
-        "x": 160,
-        "y": -580,
+        "x": -405,
+        "y": -610,
         "drawn": "right"
       },
       "clear": {
         "file": "down_search_clear.png",
-        "x": 182,
-        "y": -556,
+        "x": -383,
+        "y": -586,
         "drawn": "right"
       }
     },
@@ -190,7 +196,9 @@
       "off": {
         "file": "down_pagination_off.png",
         "drawn": "down"
-      }
+      },
+      "x": 188,
+      "y": 4
     }
   },
   "up": {
@@ -218,14 +226,14 @@
     "search": {
       "field": {
         "file": "up_search_field.png",
-        "x": 160,
-        "y": -580,
+        "x": -342,
+        "y": -610,
         "drawn": "right"
       },
       "clear": {
         "file": "up_search_clear.png",
-        "x": 182,
-        "y": -154,
+        "x": -320,
+        "y": -183,
         "drawn": "right"
       }
     },
@@ -237,7 +245,9 @@
       "off": {
         "file": "up_pagination_off.png",
         "drawn": "up"
-      }
+      },
+      "x": 194,
+      "y": -73
     }
   },
   "pages": {
@@ -250,8 +260,8 @@
       "file": "pagination_off.png",
       "drawn": "right"
     },
-    "x": 300,
-    "y": -40,
+    "x": 51,
+    "y": 18,
     "spacing": 20,
     "scale": 1,
     "size": 40,
