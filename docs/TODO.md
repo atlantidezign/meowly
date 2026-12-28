@@ -7,6 +7,7 @@ Cose decise o emerse da riprendere (aggiornato per la 1.0.0).
 - [ ] **Pngquantizzare le immagini di tutte le skin** (dopo la sistemazione dei tagli) per ridurre il peso dell'exe (ora circa 200 MB).
 
 ## Da fare / da provare su Windows (riepilogo 27/12)
+- [ ] Build pubblica con solo Base/Animals/Special (28/12): lanciare `publish.cmd`, controllare che lo script PowerShell stampi «70 skins included» e che l'exe mostri solo quelle; `publish-editor.cmd` deve avere tutte. Quando una skin è approvata: aggiungere la sua categoria (o la skin) alle pubbliche e rilanciare `python tools/gen_skins_table.py`.
 - [ ] `folders.textScale` / `folders.spaceScale` (scheda Cartelle) e rimozione di `folders.itemHeight`.
 - [ ] `head.scale` / `body.scale` in tutti i versi.
 - [ ] Selezione multipla delle teste sul desktop (Ctrl+clic).

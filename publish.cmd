@@ -7,6 +7,8 @@ rem   publish.cmd sign         come sopra, poi firma publish\Meowly.exe (signtoo
 rem   publish.cmd small sign   le opzioni si possono combinare (in qualsiasi ordine)
 rem
 rem   Build NORMALE (utenti): niente strumenti per le skin, niente contenuti privati (-p:EditorBuild=false -p:PrivateBuild=false, vedi csproj).
+rem   La build normale e' anche PUBBLICA: contiene solo le skin delle categorie in tools\public_categories.txt (Base, Animals, Special);
+rem   le altre restano nel git ma non nel pacchetto (tools\make_public_props.ps1 -> tools\public.local.props, -p:PublicBuild=true).
 rem   Con MEOWLY_INCLUDE_EDITOR definita (publish-editor.cmd): anche editor skin, skin browser e Pet.
 rem   Con MEOWLY_INCLUDE_PRIVATE definita: anche i contenuti privati (solo build locale).
 rem
@@ -30,8 +32,11 @@ set "SMALL=0"
 set "SIGN=0"
 set "EDITOR=false"
 set "PRIVATE=false"
+set "PUBLIC=true"
 if defined MEOWLY_INCLUDE_EDITOR set "EDITOR=true"
 if defined MEOWLY_INCLUDE_PRIVATE set "PRIVATE=true"
+if "%EDITOR%"=="true" set "PUBLIC=false"
+if "%PRIVATE%"=="true" set "PUBLIC=false"
 
 :parse
 if "%~1"=="" goto parsed
@@ -45,13 +50,21 @@ shift
 goto parse
 :parsed
 
+if "%PUBLIC%"=="true" (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\make_public_props.ps1"
+  if errorlevel 1 (
+    echo Impossibile generare l'elenco delle skin pubbliche.
+    exit /b 1
+  )
+)
+
 if "%SMALL%"=="1" goto publish_small
 
-dotnet publish src\Meowly\Meowly.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false -p:EditorBuild=%EDITOR% -p:PrivateBuild=%PRIVATE% -o publish
+dotnet publish src\Meowly\Meowly.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false -p:EditorBuild=%EDITOR% -p:PrivateBuild=%PRIVATE% -p:PublicBuild=%PUBLIC% -o publish
 goto published
 
 :publish_small
-dotnet publish src\Meowly\Meowly.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -p:DebugSymbols=false -p:EditorBuild=%EDITOR% -p:PrivateBuild=%PRIVATE% -o publish
+dotnet publish src\Meowly\Meowly.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -p:DebugSymbols=false -p:EditorBuild=%EDITOR% -p:PrivateBuild=%PRIVATE% -p:PublicBuild=%PUBLIC% -o publish
 
 :published
 if errorlevel 1 (

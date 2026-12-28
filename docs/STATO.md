@@ -6,6 +6,7 @@ Ultimo aggiornamento: 22/12/2026 (notte, documentazione allineata), versione **1
 Meowly: launcher WPF .NET 8 per Windows. Più **launcher** (icona-testa trascinabile + barra), ognuno con tipo (`files` o `folders`), skin, posizione e lista di elementi. Niente gruppi. Italiano/inglese, tema chiaro/scuro/sistema.
 
 ## Decisioni prese (non rimetterle in discussione senza motivo)
+- **28/12: la build pubblica (`publish.cmd` normale) include solo le skin con categoria Base, Animals o Special** (elenco in `tools/public_categories.txt`; `tools/make_public_props.ps1` genera `tools/public.local.props`; csproj `-p:PublicBuild=true`). `publish-editor.cmd` e `publish-ale.cmd` non hanno limiti (invariati), come build/run. Nel git le skin restano tutte. README: «Available skins» + «In progress / Pending approval» (gen_skins_table.py). Da provare su Windows.
 - Nome app Meowly ovunque; il logo Atlas solo nella cronologia/credits. Il logo Meowly è `Assets/naming.png` (PNG trasparente, senza arrotondamenti) nel pannello Informazioni.
 - Un solo formato JSON (versione 3), nessun convertitore di formati esterni; le v2 si aggiornano da sole. Import: Accoda/Sostituisci + "Sei sicuro?" + backup. Da riga di comando: `--import file.json [--append]`.
 - Nessuna personalizzazione grafica da parte dell'utente: l'aspetto lo decidono le skin (cartelle in `assets/skin/<nome>/`). Tutti i parametri di stile stanno in `skin.json`.

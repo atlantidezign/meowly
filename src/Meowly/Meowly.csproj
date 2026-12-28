@@ -25,6 +25,7 @@
   <PropertyGroup>
     <EditorBuild Condition="'$(EditorBuild)'==''">true</EditorBuild>
     <PrivateBuild Condition="'$(PrivateBuild)'==''">true</PrivateBuild>
+    <PublicBuild Condition="'$(PublicBuild)'==''">false</PublicBuild>
   </PropertyGroup>
   <PropertyGroup Condition="'$(EditorBuild)'=='true'">
     <DefineConstants>$(DefineConstants);EDITOR_BUILD</DefineConstants>
@@ -54,6 +55,17 @@
   <ItemGroup Condition="'$(PrivateBuild)'=='false' And '$(PrivateSkins)'!=''">
     <PrivateSkinDir Include="$(PrivateSkins)" />
     <Resource Remove="..\..\assets\skin\%(PrivateSkinDir.Identity)\*" />
+  </ItemGroup>
+
+  <!-- Build pubblica (publish.cmd normale, -p:PublicBuild=true): solo le skin delle categorie in tools\public_categories.txt (Base, Animals, Special).
+       tools\make_public_props.ps1 (lanciato da publish.cmd) scrive tools\public.local.props con l'elenco delle cartelle da lasciare fuori; nel git le skin restano tutte. -->
+  <Import Project="..\..\tools\public.local.props" Condition="'$(PublicBuild)'=='true' And Exists('..\..\tools\public.local.props')" />
+  <Target Name="CheckPublicProps" BeforeTargets="BeforeBuild" Condition="'$(PublicBuild)'=='true' And !Exists('..\..\tools\public.local.props')">
+    <Error Text="PublicBuild: tools\public.local.props not found. Run publish.cmd (it runs tools\make_public_props.ps1) or powershell -File tools\make_public_props.ps1." />
+  </Target>
+  <ItemGroup Condition="'$(PublicBuild)'=='true' And '$(PublicExcludeSkins)'!=''">
+    <PublicExcludeSkinDir Include="$(PublicExcludeSkins)" />
+    <Resource Remove="..\..\assets\skin\%(PublicExcludeSkinDir.Identity)\*" />
   </ItemGroup>
 
 </Project>

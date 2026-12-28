@@ -2,6 +2,8 @@
 """Regenerates the skins gallery in README.md (between the SKINS:START / SKINS:END markers).
 
 Reads assets/skin/<folder>/skin.json (name, categories) and shows assets/skin/<folder>/head.png.
+Skins with at least one category listed in tools/public_categories.txt (Base, Animals, Special) are shown as "Available";
+the others go under "In progress / Pending approval" (they are in the repository but not in the public build, see publish.cmd).
 Run it again whenever a skin is added, renamed or recategorised:
 
     python tools/gen_skins_table.py          rewrites README.md
@@ -17,6 +19,7 @@ HEAD_WIDTH = 130   # px; heads are ~500-680 px wide, so this is roughly 20-25%
 COLUMNS = 6
 FALLBACK = "Other"  # skins without "categories"
 BASE = "Base"      # shown first
+PUBLIC = set(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "public_categories.txt"), encoding="utf-8").read().lower().split())  # categories shipped in the public build
 HIDDEN = set(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hidden.local.txt")).read().lower().split()) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hidden.local.txt")) else set()  # categories left out of the public gallery (local, untracked list)
 
 
@@ -40,23 +43,43 @@ def load():
     return skins
 
 
-def build(skins):
+def table(items):
+    out = ["<table>"]
+    for i in range(0, len(items), COLUMNS):
+        out.append("<tr>")
+        for name, img in items[i:i + COLUMNS]:
+            out.append(f'<td align="center" width="{HEAD_WIDTH + 20}"><img src="{img}" width="{HEAD_WIDTH}" alt="{html.escape(name)}"><br><sub>{html.escape(name)}</sub></td>')
+        out.append("</tr>")
+    out += ["</table>", ""]
+    return out
+
+
+def section(skins, level):
     groups = {}
     for name, img, cats in skins:
         for c in cats:
             groups.setdefault(c, []).append((name, img))
     order = sorted(groups, key=lambda c: (c == FALLBACK, c != BASE, c.lower()))
-    out = [START, f"## Skins ({len(skins)} skins)", "",
-           "Pick one per launcher in Settings → Launcher. Folders in `assets/skin/<name>/`, see [docs/SKINS.md](docs/SKINS.md).", ""]
+    out = []
     for c in order:
         items = sorted(groups[c], key=lambda t: t[0].lower())
-        out += [f"### {html.escape(c)} ({len(items)})", "", "<table>"]
-        for i in range(0, len(items), COLUMNS):
-            out.append("<tr>")
-            for name, img in items[i:i + COLUMNS]:
-                out.append(f'<td align="center" width="{HEAD_WIDTH + 20}"><img src="{img}" width="{HEAD_WIDTH}" alt="{html.escape(name)}"><br><sub>{html.escape(name)}</sub></td>')
-            out.append("</tr>")
-        out += ["</table>", ""]
+        out += [f"{'#' * level} {html.escape(c)} ({len(items)})", ""] + table(items)
+    return out
+
+
+def build(skins):
+    avail = [s for s in skins if any(c.lower() in PUBLIC for c in s[2])]
+    wip = [s for s in skins if s not in avail]
+    # in the "available" section only the public categories are used as headings
+    avail = [(n, i, [c for c in cs if c.lower() in PUBLIC]) for n, i, cs in avail]
+    out = [START, f"## Available skins ({len(avail)})", "",
+           "Pick one per launcher in Settings → Launcher. Folders in `assets/skin/<name>/`, see [docs/SKINS.md](docs/SKINS.md).", ""]
+    out += section(avail, 3)
+    if wip:
+        out += [f"## In progress / Pending approval ({len(wip)})", "",
+                "These skins are still being refined (or are waiting for the green light) and are **not included in the public release yet**. "
+                "They are in the repository and will be added to the app as they are approved.", ""]
+        out += section(wip, 3)
     out.append(END)
     return "\n".join(out)
 
